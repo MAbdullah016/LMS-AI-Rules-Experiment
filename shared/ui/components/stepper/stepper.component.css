@@ -1,0 +1,52 @@
+:host { display: block; }
+
+.stepper { color: #111; }
+.stepper__track { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; }
+
+.stepper__item { position: relative; }
+/* connector between badges */
+.stepper__item:not([data-last])::after {
+  content: ""; position: absolute; left: 24px; top: 46px; bottom: -6px; width: 2px;
+  background: rgba(0, 0, 0, 0.14); border-radius: 2px; z-index: 0;
+  transition: background-color 0.3s ease;
+}
+.stepper__item[data-status="complete"]:not([data-last])::after { background: #000; }
+
+.stepper__segment {
+  position: relative; z-index: 1;
+  display: flex; align-items: flex-start; gap: 12px;
+  width: 100%; padding: 12px; border: none; border-radius: 14px;
+  background: none; color: rgba(0, 0, 0, 0.55);
+  font-family: inherit; text-align: left; cursor: default;
+  transition: background-color 0.2s ease, box-shadow 0.3s ease;
+}
+.stepper__segment:not(:disabled) { cursor: pointer; }
+.stepper__segment[data-status="active"] {
+  background: linear-gradient(180deg, #ffffff 0%, #f6f6f8 100%);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.5), inset 0 1px 0 #fff, 0 4px 10px -5px rgba(0, 0, 0, 0.25);
+  color: #000;
+}
+.stepper__segment:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+
+.stepper__badge {
+  display: grid; flex: none; place-items: center;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.22);
+  color: rgba(0, 0, 0, 0.55);
+  font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+.stepper__badge[data-status="active"] { box-shadow: inset 0 0 0 2px #000; color: #000; }
+.stepper__badge[data-status="complete"] { background: #000; box-shadow: none; color: #fff; }
+
+.stepper__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-top: 3px; }
+.stepper__title { font-size: 13.5px; font-weight: 600; line-height: 1.25; color: rgba(0, 0, 0, 0.55); transition: color 0.2s ease; }
+.stepper__title:not([data-status="upcoming"]) { color: #000; }
+.stepper__description { font-size: 12px; line-height: 1.35; color: rgba(0, 0, 0, 0.55); }
+
+@media (hover: hover) {
+  .stepper__segment:not(:disabled):not([data-status="active"]):hover { background: rgba(0, 0, 0, 0.04); }
+}
+@keyframes lms-tick { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+.stepper__check path { stroke-dasharray: 24; animation: lms-tick 0.36s cubic-bezier(0.22, 1, 0.36, 1); }

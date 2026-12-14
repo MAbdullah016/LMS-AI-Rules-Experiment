@@ -1,0 +1,40 @@
+{
+  "users": [
+    {
+      "user_id": 1,
+      "name": "Sara Learner",
+      "role": "LEARNER",
+      "email": "learner@example.com",
+      "cnic": "42101-1111111-1",
+      "password": "Learner@123",
+      "first_login": true
+    },
+    {
+      "user_id": 2,
+      "name": "Ali Admin",
+      "role": "ADMIN",
+      "email": "admin@example.com",
+      "password": "Admin@123"
+    },
+    {
+      "user_id": 3,
+      "name": "Fahd",
+      "role": "LEARNER",
+      "email": "fahd@ymail.com",
+      "cnic": "82467-0321948-2",
+      "password": "Fahd@123",
+      "status": "ACTIVE",
+      "first_login": true
+    },
+    {
+      "user_id": 4,
+      "name": "Muhammad Abdullah",
+      "role": "LEARNER",
+      "email": "m.abdullah.azharr@gmail.com",
+      "cnic": "65646-4564564-5",
+      "password": "Abc@12345",
+      "status": "ACTIVE",
+      "first_login": true
+    }
+  ]
+}

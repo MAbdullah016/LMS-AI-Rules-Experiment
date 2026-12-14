@@ -1,0 +1,34 @@
+<div class="cal">
+  <div class="cal__head">
+    <button type="button" class="cal__nav" aria-label="Previous month" (click)="previous()">◀</button>
+    <strong class="cal__title" aria-live="polite">{{ title() }}</strong>
+    <button type="button" class="cal__nav" aria-label="Next month" (click)="next()">▶</button>
+  </div>
+
+  <table class="cal__table">
+    <thead>
+      <tr>
+        @for (d of weekdays; track $index) {
+          <th scope="col" [attr.abbr]="d.full"><span aria-hidden="true">{{ d.short }}</span><span class="lms-sr-only">{{ d.full }}</span></th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (week of weeks(); track $index) {
+        <tr>
+          @for (day of week; track day.iso) {
+            <td
+              class="cal__day"
+              [class.cal__day--out]="!day.inMonth"
+              [class.cal__day--range]="inRange(day.iso)"
+              [class.cal__day--mark]="isMarked(day.iso)"
+              [class.cal__day--today]="day.iso === today()"
+              [attr.aria-label]="label(day)"
+              [attr.aria-current]="day.iso === today() ? 'date' : null"
+            >{{ day.day }}</td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,51 @@
+<div class="rc" [class.rc--open]="open()" [class.rc--error]="!!error()">
+  <span class="rc__label" [id]="name() + '-label'">{{ label() }}</span>
+
+  <div class="rc__anchor">
+  <button
+    type="button"
+    class="rc__trigger"
+    [attr.aria-expanded]="open()"
+    [attr.aria-controls]="name() + '-panel'"
+    [attr.aria-labelledby]="name() + '-label ' + name() + '-value'"
+    [attr.aria-invalid]="error() ? 'true' : null"
+    [disabled]="isDisabled()"
+    (click)="toggle()"
+  >
+    <span class="rc__value" [class.rc__value--placeholder]="!selectedLabel()" [id]="name() + '-value'">
+      {{ selectedLabel() || placeholder() }}
+    </span>
+    <svg class="rc__chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M6 9l6 6 6-6" />
+    </svg>
+  </button>
+
+  <div class="rc__panel" [id]="name() + '-panel'" [attr.inert]="open() ? null : ''">
+      <div class="rc__options" role="radiogroup" [attr.aria-labelledby]="name() + '-label'">
+        @for (opt of options(); track opt.value) {
+          <label class="rc-option">
+            <input
+              class="lms-sr-only"
+              type="radio"
+              [name]="name()"
+              [value]="opt.value"
+              [checked]="value() === opt.value"
+              (change)="select(opt.value)"
+            />
+            <span class="rc-option__outer">
+              <span class="rc-option__inner">
+                <span class="rc-option__dot" aria-hidden="true"></span>
+                <span class="rc-option__text">{{ opt.label }}</span>
+              </span>
+            </span>
+          </label>
+        }
+      </div>
+  </div>
+  </div>
+
+  @if (error()) {
+    <p class="rc__error" role="alert">{{ error() }}</p>
+  }
+</div>

@@ -1,0 +1,10 @@
+<lms-portal-header title="AI Capacity Building Programme" [asApplicant]="true" />
+
+<lms-sidebar-layout sideTitle="Application">
+  <div slot="side" class="status" aria-live="polite">
+    <span class="status__label">Application status</span>
+    <lms-badge [variant]="statusVariant()">{{ statusLabel() }}</lms-badge>
+  </div>
+  <lms-stepper slot="side" [steps]="steps" [current]="flow.step()" label="Application progress" />
+  <router-outlet />
+</lms-sidebar-layout>

@@ -1,0 +1,26 @@
+:host { display: block; }
+
+.register { max-width: 920px; }
+.register__title { font-size: 24px; font-weight: 700; color: #000; margin-bottom: 28px; letter-spacing: -0.2px; }
+
+/* One grid so both columns share rows: every field lines up across the page */
+.register__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 40px; align-items: start; }
+
+.register__actions {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  margin-top: 28px;
+}
+.register__submit { display: flex; align-items: center; gap: 14px; margin-left: auto; }
+.register__note { font-size: 12.5px; color: rgba(0, 0, 0, 0.58); text-align: right; }
+
+.register__error { margin-top: 24px; padding: 12px 16px; border: 1.5px solid #000; border-radius: 12px; font-weight: 600; }
+.register__error::before { content: "! "; font-weight: 800; }
+
+@media (max-width: 760px) {
+  .register__grid { grid-template-columns: 1fr; }
+  .register__actions { flex-direction: column-reverse; align-items: stretch; }
+  .register__submit { flex-direction: column-reverse; align-items: stretch; margin-left: 0; }
+  .register__note { text-align: left; }
+}
+
+.register__signin { margin-top: 24px; font-size: 13.5px; }

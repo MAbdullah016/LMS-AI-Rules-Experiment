@@ -1,0 +1,19 @@
+---
+description: Context registry memory — append, consolidate, split on every code commit
+alwaysApply: true
+---
+
+# Context registry (mandatory)
+
+Project memory lives in `docs/context-registry/`, not in chat. Follow `docs/context-registry/maintenance.md` on every behavior/structure change **without asking the user**.
+
+- **Seed:** `summary.md`, `terminology.md`, `registry-map.md`, then task-specific files per `index.md`.
+- **During DAG tasks:** REVIEW DONE → append **In code**; update `terminology.md` / `data-model.md` when needed.
+- **Last task on a screen:** consolidate touched project context files in the same commit (current-state prose, no changelog).
+- **Phase 6 / ad-hoc handoff:** consolidate again if needed; split files >250 lines when touched.
+- **Scratch:** `docs/context-registry/tmp/` only — gitignored; promote facts before ending session.
+- **Normative conventions:** live in registry **Rules** files (`frontend.md`, …), not duplicate `.cursor/rules/*.mdc` topic files — `.cursor/rules` is for always-on editor mandates (e.g. this file), not a second rulebook.
+
+- **Missing registry:** if `docs/context-registry/` core files or `workflow.md` § Stack config are absent when a `/run-*` step needs them, stop and report per `.cursor/prompts/_registry-contract.md` — do not invent conventions. (The bootstrap prompt is the one flow that creates them.)
+
+Delivery (`docs/screens`, `docs/tasks`, `/run-*`) is unchanged.

@@ -1,0 +1,4 @@
+:host { display: block; }
+.overview { max-width: 920px; }
+.overview__note { margin-top: 24px; font-weight: 600; }
+.overview__legal { margin-top: 8px; font-size: 13px; }

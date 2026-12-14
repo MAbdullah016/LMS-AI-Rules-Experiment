@@ -1,0 +1,51 @@
+<section class="home">
+  @if (data(); as d) {
+    <h1 class="lms-title">Welcome, {{ d.organisation }}</h1>
+  } @else {
+    <h1 class="lms-title">Welcome</h1>
+  }
+
+  <lms-segmented [options]="periods" [value]="period()" label="Time period" (changed)="setPeriod($event)" />
+
+  @if (error(); as message) {
+    <lms-banner variant="outline" class="home__error">{{ message }}</lms-banner>
+    <div class="home__retry"><lms-button size="sm" (click)="load()">Try again</lms-button></div>
+  } @else if (data(); as d) {
+    <div class="home__grid" [class.home__grid--busy]="loading()" [attr.aria-busy]="loading()">
+      <div class="home__main">
+        <div class="home__stats">
+          <div class="lms-card stat">
+            <h2 class="lms-card__title">New students registered</h2>
+            <p class="stat__num">{{ d.new_students_registered }}</p>
+          </div>
+          <div class="lms-card stat">
+            <h2 class="lms-card__title">Classes scheduled</h2>
+            <p class="stat__num">{{ d.classes_scheduled }}</p>
+          </div>
+        </div>
+
+        <div class="lms-card">
+          <h2 class="lms-card__title">Class schedule</h2>
+          @if (d.class_schedule.length > 0) {
+            <ul class="schedule">
+              @for (c of d.class_schedule; track c.class_code + c.starts_on) {
+                <li>
+                  <a class="lms-link" [routerLink]="['/courses', c.course_id]">{{ c.class_code }}</a>
+                  <span class="lms-muted">· {{ dayMonth(c.starts_on) }} · {{ c.title }}</span>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="lms-muted">No classes scheduled for this period.</p>
+          }
+        </div>
+      </div>
+
+      <aside class="lms-card home__calendar" aria-label="Calendar">
+        <lms-calendar [focus]="focus()" [today]="today" [range]="d.range" [marks]="marks()" />
+      </aside>
+    </div>
+  } @else {
+    <p class="lms-muted home__loading" role="status">Loading the dashboard…</p>
+  }
+</section>

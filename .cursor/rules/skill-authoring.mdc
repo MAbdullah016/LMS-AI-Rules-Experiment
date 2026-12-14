@@ -1,0 +1,33 @@
+---
+description: Agent Skills — repo bundle only; never user-global skill directories
+alwaysApply: true
+---
+
+# Skill authoring (repo bundle only)
+
+When creating or moving an **Agent Skill** (`SKILL.md` + optional refs/scripts), put it in **this repository’s** Cursor bundle — not user-global stores.
+
+## Where to write
+
+| Workspace | Path |
+|-----------|------|
+| Product repo (`.cursor` → `ai-rules/dotcursor`) | `ai-rules/dotcursor/skills/<skill-name>/` (commit in **ai-rules** submodule), or equivalently `.cursor/skills/<skill-name>/` when that path resolves into the linked bundle |
+| **ai-rules** repo (bundle source) | `dotcursor/skills/<skill-name>/` |
+
+Treat `.cursor/skills/` and `dotcursor/skills/` as the same tree after `scripts/link-cursor.sh` (or `ln -sfn dotcursor .cursor` while developing **ai-rules**).
+
+## Forbidden unless the user explicitly asks for a personal skill
+
+- `~/.cursor/skills/`
+- `~/.cursor/skills-cursor/` (Cursor built-ins — never write here)
+- `~/.claude/skills/` or other synced user skill roots
+
+Ignore built-in **create-skill** default locations when they conflict with this rule.
+
+## Scope
+
+- **New or moved workflow skills** for the shared bundle → paths above only.
+- **Edits** to existing bundle skills → same tree (`dotcursor/skills/…`).
+- Product-specific conventions stay in `docs/context-registry/` (registry **Rules**), not duplicate skills unless the team adds a dedicated product skill on purpose.
+
+If the user wants a **personal** skill for all projects, confirm once, then use `~/.cursor/skills/` only — do not mix bundle and personal copies of the same workflow.

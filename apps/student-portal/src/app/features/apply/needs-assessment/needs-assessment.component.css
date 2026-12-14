@@ -1,0 +1,14 @@
+:host { display: block; }
+.needs-assessment { max-width: 920px; }
+.needs-assessment__retry { margin-top: 28px; }
+.needs-assessment__card { max-width: 640px; display: flex; flex-direction: column; gap: 14px; padding: 24px; }
+.needs-assessment__count { font-size: 13px; font-weight: 600; }
+.needs-assessment__question { font-size: 17px; font-weight: 700; line-height: 1.35; margin-bottom: 4px; }
+
+.needs-assessment__bar { height: 8px; margin-top: 10px; border-radius: 8px; background: rgba(0, 0, 0, 0.12); overflow: hidden; }
+.needs-assessment__bar i { display: block; height: 100%; background: #000; border-radius: 8px; transition: width 0.4s cubic-bezier(0.19, 1, 0.22, 1); }
+
+.needs-assessment__error { padding: 10px 14px; border: 1.5px solid #000; border-radius: 12px; font-weight: 600; }
+.needs-assessment__error::before { content: "! "; font-weight: 800; }
+
+.needs-assessment__actions { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }

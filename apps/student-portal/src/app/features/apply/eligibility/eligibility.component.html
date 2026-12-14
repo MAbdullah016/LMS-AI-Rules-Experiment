@@ -1,0 +1,27 @@
+<section class="eligibility">
+  <h1 class="lms-title">Application status</h1>
+
+  @if (loading()) {
+    <p class="lms-muted" role="status">Checking your application…</p>
+  } @else if (error(); as message) {
+    <lms-banner variant="outline">{{ message }}</lms-banner>
+    <div class="eligibility__actions">
+      <lms-button size="sm" (click)="load()">Try again</lms-button>
+    </div>
+  } @else if (result(); as r) {
+    @if (r.eligible) {
+      <lms-banner>
+        <strong>Eligible.</strong> Your application passed automatic verification.
+        Continue to the short needs assessment.
+      </lms-banner>
+      <div class="eligibility__actions">
+        <lms-button size="sm" (click)="next()">Start needs assessment</lms-button>
+      </div>
+    } @else {
+      <lms-banner variant="outline">
+        <strong>Not eligible.</strong> {{ r.reason }}
+        We have sent you a notification by {{ r.notified_via === 'SMS' ? 'SMS' : 'email' }}.
+      </lms-banner>
+    }
+  }
+</section>

@@ -1,0 +1,26 @@
+<section class="overview">
+  <h1 class="lms-title">Welcome to your cohort</h1>
+
+  <div class="lms-grid-3">
+    <div class="lms-card">
+      <h2 class="lms-card__title">Schedule</h2>
+      <p>{{ days(facts.scheduleDays) }} · self-paced</p>
+    </div>
+    <div class="lms-card">
+      <h2 class="lms-card__title">Time commitment</h2>
+      <p>About {{ facts.weeklyHours }} hours a week</p>
+    </div>
+    <div class="lms-card">
+      <h2 class="lms-card__title">Your class</h2>
+      <p>{{ classCode }}</p>
+    </div>
+  </div>
+
+  <p class="overview__note">Your trainer holds office hours. You will find them on the Dates tab of each course.</p>
+  <p class="lms-muted overview__legal">By continuing you accept the Privacy policy and the Terms of service.</p>
+
+  <div class="lms-page-nav">
+    <lms-back-button [isHidden]="true" />
+    <lms-button size="sm" (click)="next()">Next</lms-button>
+  </div>
+</section>

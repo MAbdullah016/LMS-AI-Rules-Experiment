@@ -1,0 +1,74 @@
+<div class="vs">
+  <button
+    type="button"
+    class="vs__btn"
+    aria-haspopup="dialog"
+    [attr.aria-expanded]="open()"
+    (click)="toggle()"
+  >
+    <span class="vs__label">View as</span>
+    <strong class="vs__value">{{ viewAs.label() }}</strong>
+    <svg class="vs__chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+  </button>
+
+  @if (open()) {
+    <div class="vs__panel" role="dialog" aria-label="View this course as">
+      <p class="vs__intro">See this course the way each kind of user sees it.</p>
+
+      <div class="vs__group" role="radiogroup" aria-label="Perspective">
+        <label class="opt">
+          <input class="lms-sr-only" type="radio" name="view-as" [checked]="isChecked('staff')" (change)="pick('staff')" />
+          <span class="opt__outer"><span class="opt__inner">
+            <span class="opt__dot" aria-hidden="true"></span>
+            <span class="opt__text"><strong>Staff</strong><small>Your own view, with staff tools.</small></span>
+          </span></span>
+        </label>
+        <label class="opt">
+          <input class="lms-sr-only" type="radio" name="view-as" [checked]="isChecked('student')" (change)="pick('student')" />
+          <span class="opt__outer"><span class="opt__inner">
+            <span class="opt__dot" aria-hidden="true"></span>
+            <span class="opt__text"><strong>Specific student</strong><small>Pick a learner and see their progress.</small></span>
+          </span></span>
+        </label>
+        <label class="opt">
+          <input class="lms-sr-only" type="radio" name="view-as" [checked]="isChecked('honor')" (change)="pick('honor')" />
+          <span class="opt__outer"><span class="opt__inner">
+            <span class="opt__dot" aria-hidden="true"></span>
+            <span class="opt__text"><strong>Honor user</strong><small>A standard learner with no progress yet.</small></span>
+          </span></span>
+        </label>
+      </div>
+
+      @if (choosingStudent()) {
+        <div class="vs__students">
+          <p class="vs__sub">Choose a student</p>
+          @if (loadingStudents()) {
+            <p class="vs__muted" role="status">Loading students…</p>
+          } @else if (studentsError(); as message) {
+            <p class="vs__muted" role="alert">{{ message }}</p>
+            <button type="button" class="vs__retry" (click)="retry()">Try again</button>
+          } @else if (students(); as list) {
+            @if (list.length === 0) {
+              <p class="vs__muted">There are no students to choose.</p>
+            } @else {
+              <div class="vs__list" role="radiogroup" aria-label="Students">
+                @for (student of list; track student.student_id) {
+                  <label class="opt opt--small">
+                    <input class="lms-sr-only" type="radio" name="view-as-student"
+                           [checked]="viewAs.mode() === 'student' && viewAs.student()?.student_id === student.student_id"
+                           (change)="pickStudent(student)" />
+                    <span class="opt__outer"><span class="opt__inner">
+                      <span class="opt__dot" aria-hidden="true"></span>
+                      <span class="opt__text"><strong>{{ student.name }}</strong><small>{{ student.email }}</small></span>
+                    </span></span>
+                  </label>
+                }
+              </div>
+            }
+          }
+        </div>
+      }
+    </div>
+  }
+</div>

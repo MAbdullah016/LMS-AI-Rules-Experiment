@@ -1,0 +1,5 @@
+[submodule "ai-rules"]
+	path = ai-rules
+	url = https://github.com/khobabc/ai-rules.git
+	branch = main
+	ignore = all

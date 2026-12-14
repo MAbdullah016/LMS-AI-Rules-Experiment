@@ -1,0 +1,26 @@
+<div class="field">
+  @if (label() && !hideLabel()) {
+    <label class="field__label" [attr.for]="name()">{{ label() }}</label>
+  }
+  <input
+    class="input input--block"
+    [class.input--error]="!!error()"
+    [id]="name()"
+    [name]="name()"
+    [type]="type()"
+    [attr.placeholder]="placeholder() || null"
+    [attr.maxlength]="maxlength()"
+    [attr.autocomplete]="autocomplete()"
+    [attr.inputmode]="inputmode()"
+    [attr.aria-label]="hideLabel() ? label() : null"
+    [attr.aria-invalid]="error() ? 'true' : null"
+    [attr.aria-describedby]="error() ? name() + '-error' : null"
+    [disabled]="isDisabled()"
+    [value]="value()"
+    (input)="handleInput($event)"
+    (blur)="handleBlur()"
+  />
+  @if (error()) {
+    <p class="field__error" [id]="name() + '-error'" role="alert">{{ error() }}</p>
+  }
+</div>
