@@ -78,3 +78,96 @@ Fresh-agent scenario review: completed (legacy path + email/mobile duplicate API
 - Server duplicate and validation errors on fields or form alert; errors clear on edit
 - Sign-in link from Register opens Sign in
 - Reload after abandoning submit shows Register without restored draft
+
+## Verification
+
+**Status:** PASS · **Blocking:** none · **Pending:** mock-vs-Django registration (`## Human verify` A01-0); server `VALIDATION_FAILED` mapped to controls exercised via API exam (same `showServerError` path as duplicate, covered in browser for 409).
+
+**Notes:** Rebase check run against feature-check commit `4cf66c7`; no `rebase` in `git reflog` after that commit.
+
+### Suite
+
+| Gate | Result | Command |
+|------|--------|---------|
+| Test subset | pass | see below |
+| E2E | pass | `npm run e2e -- --project=student-portal` (7/7) |
+| Regression | none | Registry `testing` has no regression gate command; mock `applicantStore` touched but no shared fixture-id contract defined |
+
+**Test subset ran** (union from `8d71b0a...HEAD`):
+
+| File | Command |
+|------|---------|
+| `shared/validation/schemas/register-applicant.schema.test.ts` | `npm run test:register-schema` |
+| `shared/services/test/applicants-register.test.ts` | `npm run test:applicants-register` |
+| `shared/services/test/a01-register-feature-check.test.ts` | `npm run test:a01-feature-check-api` |
+| `apps/e2e/specs/student/A01-register.spec.ts` | `npm run e2e -- --project=student-portal apps/e2e/specs/student/A01-register.spec.ts` |
+
+**Not run:** `npm run e2e -- --project=admin-portal` (no specs under `apps/e2e/specs/` for admin); `cd apps/backend && python -m pytest` (out of subset); `npx tsc -p apps/student-portal/tsconfig.app.json --noEmit` (not required this phase); admin-portal / instructor E2E projects.
+
+### E2E deferrals
+
+| Deferral | Mapped to | Result |
+|----------|-----------|--------|
+| Land on Register from `/`; submit valid; arrive on Eligibility with session | `A01-register.spec.ts` — *default route…*, *valid registration succeeds…* | passed |
+| Client validation errors and focus on first invalid field | *client validation blocks submit and focuses first invalid field* | passed |
+| Submitting state disables control and shows **Submitting…** | *valid registration succeeds…* (delayed route) | passed |
+| Server duplicate and validation errors on fields or form alert; errors clear on edit | *duplicate CNIC…*, *server field errors clear…*; API QA-10 for wire 422 | passed |
+| Sign-in link from Register opens Sign in | *Sign in link navigates to Sign in* | passed |
+| Reload after abandoning submit shows empty Register | *reload after abandon shows empty Register form* | passed |
+
+### Acceptance (A01-0)
+
+| Try / See | Test |
+|-----------|------|
+| `/` → Register shell (Browsing) | Playwright *default route…* |
+| Client-invalid submit (ClientValidationFailed + focus) | *client validation blocks…* |
+| Valid submit → Eligibility, **Registered** status (Succeeded) | *valid registration succeeds…* |
+| Duplicate CNIC (ServerFieldErrors) | *duplicate CNIC…* |
+| Errors clear on edit | *server field errors clear…* |
+| Sign in link | *Sign in link…* |
+| Reload abandon empty form (R-A01-10) | *reload after abandon…* |
+| FormError / network (Layout) | Feature-check probes QA-14/15 (not in saved suite); same `formError` signal as `httpClient` network envelope |
+
+### Requirements traceability
+
+| ID | Code (primary) | Check |
+|----|----------------|-------|
+| R-A01-01 | `app.routes.ts` redirects | QA-01 / *default route…* |
+| R-A01-02 | `apply-shell`, `portal-header` | QA-01 |
+| R-A01-03 | `register.component` template + constants | QA-01, fill helper in *valid registration…* |
+| R-A01-04 | `register.component.ts` `err()`, `focusFirstInvalid` | QA-02 |
+| R-A01-05 | `submitting` signal, `registerApplicant` | QA-03 |
+| R-A01-06 | `showServerError`, `applicants.handlers.ts` | QA-04, QA-08–13 |
+| R-A01-07 | `form.valueChanges` clears server errors | QA-05 |
+| R-A01-08 | `register.component` success + `ApplyFlowService` | QA-03 |
+| R-A01-09 | `register.component.html` Sign in link | QA-06 |
+| R-A01-10 | No draft persistence | QA-07 |
+
+### Legacy parity
+
+Rows 1–22 mapped to R-A01-* in spec Legacy table; row 23 **Out of scope** (hidden back). Parity traced via requirements above. Legacy row 12 path documents `/api/v1/applicants/`; handler uses `API_URL.REGISTRATION.REGISTER_APPLICANT` — mock aliases both (spec § Mock data note).
+
+### Contract drift
+
+No unreconciled drift: dual POST routes and `user_id` on mock body match spec § API contracts and Mock data note. Handler session `user_id` still derives from `applicant_id` (noted at task completion).
+
+## E2E done
+
+**E2E:** pass — `npm run e2e -- --project=student-portal`
+**Regression gate:** none — no regression gate command in registry `testing`; feature touched mock store only
+
+## Registry updates
+
+### `docs/context-registry/data-layer.md` — **Waiting**
+
+**Proposed (new bullet under endpoint/mock section):** Public applicant registration is exposed on both `POST /api/v1/register/applicant/` (handler `API_URL`) and `POST /api/v1/applicants/` (legacy mock/clients); mock router registers the same handler on both paths.
+
+**Evidence:** `shared/services/test/handlers/applicants.handlers.ts`, `shared/services/api_url.ts`.
+
+### `docs/context-registry/testing.md` — **Waiting**
+
+**Proposed (append under Dev smoke):** Phase 6 `e2e_test` for student-portal requires `npm run student:dev` (or mock on :3000 + `npm run student`) and `npm run e2e:install` on a fresh machine before first Playwright run.
+
+**Evidence:** This run; Playwright failed until `e2e:install`.
+
+**Nothing else durable** — register screen conventions are A-01–specific (form helpers live in the saved spec).
