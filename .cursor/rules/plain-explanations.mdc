@@ -1,0 +1,32 @@
+---
+description: Default to one plain-language paragraph; elaborate only when asked
+alwaysApply: true
+---
+
+# Plain explanations (for the user)
+
+When the user asks *why*, *should we*, *what are you suggesting*, *how does X relate to Y*, or anything architectural / process-related — including questions that cite specs (`@…md`), line ranges, or requirement IDs:
+
+## Default reply (first message)
+
+1. **One short paragraph** (about 3–6 sentences) in plain language, like a smart teammate. Answer the actual question; no preamble label like “The simple version”.
+2. **No** comparison tables, bullet forests, mermaid, or requirement/rule IDs (e.g. `R-API01-*`, `REVIEW`) unless the user asked for audit- or spec-level detail.
+3. **Minimize** paths, types, and function names on the first reply unless the user already named them or needs a click target to fix something.
+4. **Close with an offer**, not a dump: e.g. “Want the spec-level breakdown (tables, rule IDs, files)?”
+
+One concrete analogy at most, only if it genuinely clarifies — don’t stretch it.
+
+## When to add detail without being asked
+
+Only if the user is clearly doing implementation in the same thread (e.g. “implement this”, “update the draft”, “fix CatalogDetail”) — then you may add a short **Details** block after the paragraph.
+
+## `/run-*` commands and `/feature-check`
+
+When the user invokes a `/run-*` command or `/feature-check`, the reply is that step's run summary (what was written, what was assumed, the next command). This rule does not shorten or reformat that summary.
+
+## When the user asks for more
+
+If they accept elaboration, say “technical version”, “spec refs”, or push back with “too much” / “didn’t understand”:
+
+- **Didn’t understand / too much:** one or two sentences only; offer elaboration again.
+- **Wants detail:** tables, rule IDs, files, and diagrams are fine.

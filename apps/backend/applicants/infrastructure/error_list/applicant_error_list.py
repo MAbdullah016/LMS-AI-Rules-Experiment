@@ -1,0 +1,22 @@
+class ApplicantErrorList:
+    APPLICANT_NOT_FOUND = "Applicant not found."
+    APPLICANT_ALREADY_EXISTS = "An applicant profile already exists for this user."
+    CNIC_ALREADY_EXISTS = "An applicant with this CNIC already exists."
+    CNIC_REQUIRED = "A valid CNIC is required."
+    INVALID_CNIC = "CNIC format is invalid."
+    PROVINCE_REQUIRED = "Province or territory is required."
+    INVALID_PROVINCE = "Province or territory is not supported."
+    GENDER_REQUIRED = "Gender is required."
+    INVALID_GENDER = "Gender is not supported."
+    USER_ID_REQUIRED = "User ID is required."
+    INVALID_USER_ID = "User ID is invalid."
+    REFERENCED_USER_NOT_FOUND = "Referenced user was not found."
+    APPLICANTS_NOT_FOUND = "No applicants were found."
+    APPLICANT_ID_INVALID_TYPE = "Applicant ID must be an integer."
+    INVALID_DISABILITY_DECLARATION = (
+        "Disability declaration must be a boolean value."
+    )
+    SEGMENT_REQUIRED = "Applicant segment is required."
+    INVALID_SEGMENT = "Applicant segment is not supported."
+    HEARD_ABOUT_REQUIRED = "How you heard about the programme is required."
+    INVALID_HEARD_ABOUT = "How you heard about the programme is not supported."

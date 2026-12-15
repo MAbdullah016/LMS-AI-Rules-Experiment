@@ -1,0 +1,6 @@
+:host { display: block; min-height: 100vh; background: #fff; }
+.course__top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.course__back { padding: 0; border: 0; background: none; font: inherit; font-size: 13.5px; }
+.course__viewing { display: block; margin-top: 20px; }
+.course__reset { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; }
+.course__page { margin-top: 24px; }

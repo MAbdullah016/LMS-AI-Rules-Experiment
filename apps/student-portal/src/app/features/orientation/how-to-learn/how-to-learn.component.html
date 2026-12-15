@@ -1,0 +1,17 @@
+<section class="how">
+  <h1 class="lms-title">How to learn</h1>
+
+  <div class="lms-grid-3">
+    @for (tip of tips; track tip.title) {
+      <div class="lms-card">
+        <h2 class="lms-card__title">{{ tip.title }}</h2>
+        <p class="lms-muted">{{ tip.text }}</p>
+      </div>
+    }
+  </div>
+
+  <div class="lms-page-nav">
+    <lms-back-button (pressed)="back()" />
+    <lms-button size="sm" (click)="next()">Next</lms-button>
+  </div>
+</section>

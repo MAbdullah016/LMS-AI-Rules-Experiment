@@ -1,0 +1,5 @@
+#!/bin/sh
+# After git pull (merge): keep ai-rules + .cursor in sync.
+set -e
+ROOT="$(git rev-parse --show-toplevel)"
+exec "$ROOT/ai-rules-sync/sync.sh"

@@ -1,0 +1,30 @@
+from users.domain.application.usecases.get_user import GetUserUseCase
+from users.domain.application.interfaces.user_data import UserDataInterface
+from users.domain.application.usecases.boundaries.user_boundaries import UserBoundaries
+from users.infrastructure.error_list.user_error_list import UserErrorList
+from common.exceptions.validation_error import ValidationError
+from user_role.domain.application.usecases.get_user_role import GetUserRoleUseCase
+ 
+ 
+class CreateUserUseCase:
+ 
+    def __init__(self, user_repository, user_role_repository):
+        self.user_repository = user_repository
+        self.user_role_repository = user_role_repository
+ 
+    def create_user(self, user_data: UserDataInterface) -> UserDataInterface:
+ 
+        entity = UserBoundaries.input_boundary(user_data)
+ 
+        GetUserRoleUseCase(self.user_role_repository).get_user_role_by_id(entity.role_id)
+ 
+        existing_user = GetUserUseCase(self.user_repository).get_user_by_email(entity.email)
+ 
+        if existing_user is not None:
+            ValidationError.raise_error(UserErrorList.EMAIL_ALREADY_EXISTS)
+ 
+        saved = self.user_repository.create(entity)
+ 
+        result = UserBoundaries.output_boundary(saved)
+        
+        return result

@@ -1,0 +1,14 @@
+<div class="rg" role="radiogroup" [attr.aria-label]="label()">
+  @for (opt of options(); track opt.value) {
+    <label class="rc-option">
+      <input class="lms-sr-only" type="radio" [name]="name()" [value]="opt.value"
+             [checked]="value() === opt.value" (change)="selected.emit(opt.value)" />
+      <span class="rc-option__outer">
+        <span class="rc-option__inner">
+          <span class="rc-option__dot" aria-hidden="true"></span>
+          <span class="rc-option__text">{{ opt.label }}</span>
+        </span>
+      </span>
+    </label>
+  }
+</div>

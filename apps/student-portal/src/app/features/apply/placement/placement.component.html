@@ -1,0 +1,49 @@
+<section class="placement">
+  <h1 class="lms-title">Your placement</h1>
+
+  @if (loading()) {
+    <p class="lms-muted" role="status">Loading your placement…</p>
+  } @else if (error(); as message) {
+    <lms-banner variant="outline">{{ message }}</lms-banner>
+    <div class="placement__actions">
+      <lms-button size="sm" (click)="load()">Try again</lms-button>
+    </div>
+  } @else if (placement(); as p) {
+    <lms-banner>
+      @if (p.waitlisted) {
+        Waitlisted for <strong>{{ p.track }}</strong> · {{ p.cohort }} · Class {{ p.class_code }}
+      } @else {
+        Placed in <strong>{{ p.track }}</strong> · {{ p.cohort }} · Class {{ p.class_code }}
+      }
+    </lms-banner>
+
+    <div class="lms-grid-3 placement__cards">
+      <div class="lms-card">
+        <h2 class="lms-card__title">Your track</h2>
+        <p>{{ hours(p.track_hours) }}</p>
+      </div>
+      <div class="lms-card">
+        <h2 class="lms-card__title">Cohort starts</h2>
+        <p>{{ date(p.start_date) }} · {{ days(p.duration_days) }}</p>
+      </div>
+      <div class="lms-card">
+        <h2 class="lms-card__title">{{ p.waitlisted ? 'You are waitlisted' : 'Waitlisted instead?' }}</h2>
+        <p class="lms-muted">
+          {{ p.waitlisted
+            ? 'Seats are full. You will be promoted automatically when a seat opens.'
+            : 'Shown if seats are full; promoted automatically.' }}
+        </p>
+      </div>
+    </div>
+
+    @if (confirmError(); as message) {
+      <p class="placement__error" role="alert">{{ message }}</p>
+    }
+
+    <div class="placement__actions">
+      <lms-button size="sm" [disabled]="confirming()" (click)="confirm()">
+        {{ confirming() ? 'Confirming…' : 'Confirm enrolment' }}
+      </lms-button>
+    </div>
+  }
+</section>

@@ -1,0 +1,10 @@
+<div class="shell">
+  <aside class="shell__side" [attr.aria-label]="sideTitle()">
+    <h2 class="shell__side-title" [class.lms-sr-only]="hideTitle()">{{ sideTitle() }}</h2>
+    <ng-content select="[slot=side]" />
+  </aside>
+
+  <main class="shell__main">
+    <ng-content />
+  </main>
+</div>

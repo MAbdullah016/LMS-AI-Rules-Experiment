@@ -1,0 +1,6 @@
+<lms-portal-header title="Welcome" />
+
+<lms-sidebar-layout sideTitle="Orientation">
+  <lms-stepper slot="side" [steps]="steps" [current]="flow.step()" label="Orientation progress" />
+  <router-outlet />
+</lms-sidebar-layout>

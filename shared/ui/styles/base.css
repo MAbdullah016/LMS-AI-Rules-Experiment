@@ -1,0 +1,39 @@
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--lms-white);
+  color: var(--lms-ink);
+  font: 14px/1.45 var(--lms-font);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4, p { margin: 0; }
+button { font-family: inherit; }
+:focus-visible { outline: 2px solid var(--lms-black); outline-offset: 2px; }
+.lms-sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+/* ---- shared page primitives ---- */
+.lms-title { font-size: 24px; font-weight: 700; color: #000; margin-bottom: 28px; letter-spacing: -0.2px; }
+.lms-muted { color: rgba(0, 0, 0, 0.58); }
+.lms-card {
+  padding: 20px; background: #fff; color: #000;
+  border: 1.5px solid #000; border-radius: 16px;
+}
+.lms-card__title { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+.lms-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 760px) { .lms-grid-3 { grid-template-columns: 1fr; } }
+
+.lms-link { color: #000; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.lms-link:hover { text-decoration-thickness: 2px; }
+
+/* Back / Next row at the bottom of a stepped page */
+.lms-page-nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 32px; }
+
+/* Centred content column for pages without a sidebar (My Courses, course pages) */
+.lms-wide { width: 100%; max-width: 1120px; margin: 0 auto; padding: 32px 24px 80px; }

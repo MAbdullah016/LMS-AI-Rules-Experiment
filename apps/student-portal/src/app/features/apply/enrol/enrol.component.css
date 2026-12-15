@@ -1,0 +1,9 @@
+:host { display: block; }
+.enrol { max-width: 920px; }
+.enrol__card { max-width: 520px; margin-top: 20px; }
+.enrol__list { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.enrol__list div { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 10px; border-bottom: 1px solid rgba(0, 0, 0, 0.14); }
+.enrol__list div:last-child { border-bottom: 0; padding-bottom: 0; }
+.enrol__list dt { color: rgba(0, 0, 0, 0.58); }
+.enrol__list dd { margin: 0; font-weight: 600; text-align: right; }
+.enrol__actions { display: flex; align-items: center; gap: 16px; margin-top: 28px; }

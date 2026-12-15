@@ -1,0 +1,34 @@
+@if (enrolment(); as e) {
+  <section class="enrol">
+    <h1 class="lms-title">{{ e.status === 'ENROLLED' ? 'You are in!' : 'You are on the waitlist' }}</h1>
+
+    @if (placement(); as p) {
+      <lms-banner>
+        @if (e.status === 'ENROLLED') {
+          Seat confirmed — <strong>{{ p.track }}</strong> · {{ p.cohort }} · Class {{ e.class_code }}
+        } @else {
+          Waitlisted — <strong>{{ p.track }}</strong> · {{ p.cohort }} · Class {{ e.class_code }}
+        }
+      </lms-banner>
+
+      <div class="lms-card enrol__card">
+        <h2 class="lms-card__title">Enrolment summary</h2>
+        <dl class="enrol__list">
+          @if (applicantName) {
+            <div><dt>Applicant</dt><dd>{{ applicantName }}</dd></div>
+          }
+          <div><dt>Class</dt><dd>{{ e.class_code }}</dd></div>
+          <div><dt>Track</dt><dd>{{ p.track }} · {{ hours(p.track_hours) }}</dd></div>
+          <div><dt>Cohort starts</dt><dd>{{ date(p.start_date) }} · {{ days(p.duration_days) }}</dd></div>
+          <div><dt>Status</dt><dd>{{ e.status === 'ENROLLED' ? 'Enrolled' : 'Waitlisted' }}</dd></div>
+        </dl>
+      </div>
+    }
+
+    @if (e.status === 'ENROLLED') {
+      <div class="enrol__actions">
+        <lms-button size="sm" (click)="next()">Create password</lms-button>
+      </div>
+    }
+  </section>
+}

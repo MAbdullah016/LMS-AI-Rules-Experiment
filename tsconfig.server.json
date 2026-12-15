@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "noEmit": true,
+    "module": "esnext",
+    "moduleResolution": "bundler"
+  },
+  "include": [
+    "scripts/**/*.ts",
+    "shared/services/test/**/*.ts",
+    "shared/api/**/*.ts",
+    "shared/config/**/*.ts",
+    "shared/types/**/*.ts",
+    "shared/utils/**/*.ts",
+    "shared/validation/rules/**/*.ts",
+    "shared/validation/schemas/**/*.ts",
+    "shared/services/test/**/*.test.ts"
+  ]
+}

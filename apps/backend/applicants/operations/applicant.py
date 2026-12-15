@@ -1,0 +1,57 @@
+from applicants.domain.entities.applicant import ApplicantEntity
+from applicants.models.applicant import Applicant as ApplicantModel
+from users.models.user import User as UserModel
+
+
+class ApplicantOperations:
+
+    @staticmethod
+    def create_applicant(applicant: ApplicantEntity):
+        return ApplicantModel.objects.create(
+            user_id=applicant.user_id,
+            cnic=applicant.cnic,
+            province=applicant.province,
+            gender=applicant.gender,
+            is_person_with_disability=applicant.is_person_with_disability,
+            segment=applicant.segment,
+            heard_about=applicant.heard_about,
+            application_status=applicant.application_status
+        )
+
+    @staticmethod
+    def get_applicant_by_id(applicant_id):
+        return ApplicantModel.objects.get(pk=applicant_id)
+
+    @staticmethod
+    def get_applicant_by_user_id(user_id):
+        return ApplicantModel.objects.get(user_id=user_id)
+
+    @staticmethod
+    def get_applicant_by_cnic(cnic):
+        return ApplicantModel.objects.get(cnic=cnic)
+
+    @staticmethod
+    def list_applicants_paginated(limit, offset):
+        queryset = ApplicantModel.objects.order_by("-created_at", "id")
+        total = queryset.count()
+        models = queryset[offset:offset + limit]
+        return list(models), total
+
+    @staticmethod
+    def update_applicant(applicant: ApplicantEntity):
+        model = ApplicantModel.objects.get(pk=applicant.id)
+
+        if model.user_id != applicant.user_id:
+            UserModel.objects.get(pk=applicant.user_id)
+
+        model.user_id = applicant.user_id
+        model.cnic = applicant.cnic
+        model.province = applicant.province
+        model.gender = applicant.gender
+        model.is_person_with_disability = applicant.is_person_with_disability
+        model.segment = applicant.segment
+        model.heard_about = applicant.heard_about
+        model.application_status = applicant.application_status
+        model.save()
+
+        return model

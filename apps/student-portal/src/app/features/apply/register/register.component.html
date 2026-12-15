@@ -1,0 +1,48 @@
+<section class="register">
+  <h1 class="register__title">Apply for the programme</h1>
+
+  <form class="register__form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="register__grid">
+      <lms-input name="fullName" label="Full name" placeholder="Name as on CNIC"
+                 autocomplete="name" formControlName="fullName" [error]="err('fullName')" />
+      <lms-input name="cnic" label="CNIC" placeholder="00000-0000000-0" mask="cnic"
+                 inputmode="numeric" [maxlength]="15" formControlName="cnic" [error]="err('cnic')" />
+
+      <lms-input name="email" label="Email" type="email" placeholder="name@email.com"
+                 autocomplete="email" formControlName="email" [error]="err('email')" />
+      <lms-input name="mobile" label="Mobile (optional)" type="tel" placeholder="03XX-XXXXXXX" mask="mobile"
+                 inputmode="numeric" [maxlength]="12" autocomplete="tel" formControlName="mobile" [error]="err('mobile')" />
+
+      <lms-radio-collapse name="province" label="Province / territory" [options]="provinces"
+                          formControlName="province" [error]="err('province')" />
+      <lms-radio-collapse name="gender" label="Gender" [options]="genders"
+                          formControlName="gender" [error]="err('gender')" />
+
+      <lms-radio-collapse name="disability" label="Person with disability (optional)" [options]="disability"
+                          formControlName="disability" />
+      <lms-radio-collapse name="segment" label="Applicant segment" [options]="segments"
+                          formControlName="segment" [error]="err('segment')" />
+
+      <lms-radio-collapse name="heardAbout" label="How did you hear about us?" [options]="heardAbout"
+                          formControlName="heardAbout" [error]="err('heardAbout')" />
+    </div>
+
+    @if (formError(); as message) {
+      <p class="register__error" role="alert">{{ message }}</p>
+    }
+
+    <div class="register__actions">
+      <lms-back-button [isHidden]="true" (pressed)="back()" />
+      <div class="register__submit">
+        <p class="register__note">Duplicate CNIC / email is rejected automatically.</p>
+        <lms-button type="submit" size="sm" [disabled]="submitting()">
+          {{ submitting() ? 'Submitting…' : 'Submit application' }}
+        </lms-button>
+      </div>
+    </div>
+  </form>
+
+  <p class="register__signin lms-muted">
+    Already have an account? <a class="lms-link" routerLink="/sign-in">Sign in</a>
+  </p>
+</section>

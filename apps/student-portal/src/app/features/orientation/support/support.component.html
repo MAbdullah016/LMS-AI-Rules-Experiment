@@ -1,0 +1,38 @@
+<section class="support">
+  <h1 class="lms-title">Support</h1>
+
+  <div class="lms-grid-3">
+    <div class="lms-card">
+      <h2 class="lms-card__title">Trainer office hours</h2>
+      <p class="lms-muted">Dates and times are on the Dates tab of your course.</p>
+    </div>
+    <div class="lms-card">
+      <h2 class="lms-card__title">Smart Tutor</h2>
+      <p class="lms-muted">Ask a question at any hour from inside a lesson.</p>
+    </div>
+    <div class="lms-card">
+      <h2 class="lms-card__title">Report a problem</h2>
+      <p class="lms-muted">
+        Spotted an error in the course material? Use the Feedback tab, or
+        <a class="lms-link" [href]="feedbackUrl" target="_blank" rel="noopener noreferrer">report it here ↗</a>.
+      </p>
+    </div>
+  </div>
+
+  <div class="lms-card support__links">
+    <h2 class="lms-card__title">Help and support</h2>
+    <ul>
+      @for (link of links; track link.id) {
+        <li>
+          <a class="lms-link" [href]="link.href" target="_blank" rel="noopener noreferrer">{{ link.label }} ↗</a>
+        </li>
+      }
+    </ul>
+    <p class="lms-muted support__hint">You can also open these any time from the ? menu at the top of the page.</p>
+  </div>
+
+  <div class="lms-page-nav">
+    <lms-back-button (pressed)="back()" />
+    <lms-button size="sm" (click)="next()">Next</lms-button>
+  </div>
+</section>

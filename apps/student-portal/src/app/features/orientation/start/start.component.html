@@ -1,0 +1,30 @@
+<section class="start">
+  <h1 class="lms-title">Ready to start</h1>
+
+  <lms-banner>You are all set. Go to My Courses to begin your first lesson.</lms-banner>
+
+  <div class="lms-card start__card">
+    <h2 class="lms-card__title">Quick recap</h2>
+    <ul class="start__list">
+      @for (item of checklist; track item) {
+        <li>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+          <span>{{ item }}</span>
+        </li>
+      }
+    </ul>
+  </div>
+
+  <div class="lms-page-nav">
+    <lms-back-button (pressed)="back()" />
+    <div class="start__go">
+      @if (error(); as message) {
+        <p class="start__error" role="alert">{{ message }}</p>
+      }
+      <lms-button size="sm" [disabled]="starting()" (click)="start()">
+        {{ starting() ? 'Opening…' : 'Go to My Courses' }}
+      </lms-button>
+    </div>
+  </div>
+</section>

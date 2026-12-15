@@ -1,0 +1,22 @@
+---
+description: Confirmation dialogs for destructive user actions
+globs: packages/ui-*/**/*.{tsx,ts,jsx,js},apps/**/*.{tsx,ts,jsx,js}
+alwaysApply: false
+---
+
+# Destructive actions
+
+Normative detail: `docs/context-registry/frontend.md` § **Confirmation dialogs** and § **Destructive actions** (when to confirm, Cancel semantics, `Dialog` vs `AlertDialog`, inline errors vs toast).
+
+Any user-initiated **remove**, **delete**, **logout**, or **clear data** SHALL show a confirmation dialog before the irreversible mutation runs. **Cancel** closes the dialog with no API call.
+
+Document exceptions in screen spec EARS (e.g. never-attached draft uploads).
+
+```tsx
+// ✅ Row action opens confirm dialog; mutation only on destructive button
+<Button onClick={() => setRemoveTarget(item)}>Remove</Button>
+// Dialog: Cancel + destructive "Remove …" → onRemove(id)
+
+// ❌ Immediate delete on row click without confirmation
+<Button onClick={() => onRemove(item.id)}>Remove</Button>
+```

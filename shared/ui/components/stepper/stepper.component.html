@@ -1,0 +1,35 @@
+<nav class="stepper" [attr.aria-label]="label()">
+  <ol class="stepper__track">
+    @for (step of steps(); track $index) {
+      @let n = $index + 1;
+      <li class="stepper__item" [attr.data-status]="status(n)" [attr.data-last]="$last ? '' : null">
+        <button
+          type="button"
+          class="stepper__segment"
+          [attr.data-status]="status(n)"
+          [attr.aria-current]="status(n) === 'active' ? 'step' : null"
+          [attr.aria-label]="'Step ' + n + ': ' + step.title"
+          [disabled]="!canSelect(n)"
+          (click)="stepSelected.emit(n)"
+        >
+          <span class="stepper__badge" [attr.data-status]="status(n)">
+            @if (status(n) === 'complete') {
+              <svg class="stepper__check" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12.5l4.5 4.5L19 7.5" />
+              </svg>
+            } @else {
+              {{ n }}
+            }
+          </span>
+          <span class="stepper__text">
+            <span class="stepper__title" [attr.data-status]="status(n)">{{ step.title }}</span>
+            @if (step.description) {
+              <span class="stepper__description">{{ step.description }}</span>
+            }
+          </span>
+        </button>
+      </li>
+    }
+  </ol>
+</nav>

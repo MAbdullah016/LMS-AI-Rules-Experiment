@@ -1,0 +1,5 @@
+:host { display: block; }
+.support { max-width: 920px; }
+.support__links { max-width: 520px; margin-top: 16px; }
+.support__links ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.support__hint { margin-top: 14px; font-size: 13px; }

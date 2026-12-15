@@ -1,0 +1,41 @@
+<section class="needs-assessment">
+  <h1 class="lms-title">Needs assessment</h1>
+
+  @if (loading()) {
+    <p class="lms-muted" role="status">Loading questions…</p>
+  } @else if (loadError(); as message) {
+    <lms-banner variant="outline">{{ message }}</lms-banner>
+    <div class="needs-assessment__retry">
+      <lms-button size="sm" (click)="load()">Try again</lms-button>
+    </div>
+  } @else if (question(); as q) {
+    <div class="lms-card needs-assessment__card">
+      <p class="lms-muted needs-assessment__count">Question {{ index() + 1 }} of {{ total() }}</p>
+      <h2 class="needs-assessment__question">{{ q.text }}</h2>
+
+      <lms-radio-group
+        [name]="'tna-' + q.id"
+        [label]="q.text"
+        [options]="q.options"
+        [value]="answer()"
+        (selected)="choose($event)"
+      />
+
+      <div class="needs-assessment__bar" role="progressbar" aria-label="Assessment progress"
+           aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="progress()">
+        <i [style.width.%]="progress()"></i>
+      </div>
+
+      @if (submitError(); as message) {
+        <p class="needs-assessment__error" role="alert">{{ message }}</p>
+      }
+
+      <div class="needs-assessment__actions">
+        <lms-back-button (pressed)="back()" />
+        <lms-button size="sm" [disabled]="!answer() || submitting()" (click)="next()">
+          {{ submitting() ? 'Submitting…' : isLast() ? 'Finish' : 'Next' }}
+        </lms-button>
+      </div>
+    </div>
+  }
+</section>

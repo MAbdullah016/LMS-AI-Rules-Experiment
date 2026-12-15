@@ -1,0 +1,8 @@
+<lms-portal-header [title]="context.courseTitle()" />
+
+<main class="lms-wide">
+  <lms-tabs [tabs]="tabs" active="course" label="Course sections" (selected)="select($event)" />
+  <div class="course__page">
+    <router-outlet />
+  </div>
+</main>

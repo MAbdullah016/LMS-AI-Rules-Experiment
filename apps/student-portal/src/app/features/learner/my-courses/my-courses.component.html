@@ -1,0 +1,98 @@
+<section class="courses">
+  <div class="courses__head">
+    <h1 class="lms-title">My Courses</h1>
+
+    <div class="refine">
+      <button
+        type="button"
+        class="refine__btn"
+        aria-haspopup="dialog"
+        [attr.aria-expanded]="refineOpen()"
+        (click)="refineOpen.set(!refineOpen())"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+             stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10" /><circle cx="16" cy="7" r="2" /><circle cx="8" cy="17" r="2" /></svg>
+        Refine
+        @if (filtersActive()) {
+          <span class="refine__dot" aria-label="Filters on"></span>
+        }
+      </button>
+
+      @if (refineOpen()) {
+        <div class="refine__panel" role="dialog" aria-label="Refine courses">
+          <fieldset class="refine__group">
+            <legend>Course Status</legend>
+            @for (option of statusOptions; track option.value) {
+              <label class="opt">
+                <input type="checkbox" [checked]="statusFilter().has(option.value)" (change)="toggleStatus(option.value)" />
+                <span class="opt__box" aria-hidden="true"></span>
+                <span>{{ option.label }}</span>
+              </label>
+            }
+          </fieldset>
+          <fieldset class="refine__group">
+            <legend>Sort</legend>
+            <label class="opt">
+              <input type="radio" name="course-sort" [checked]="sort() === 'enrolled'" (change)="setSort('enrolled')" />
+              <span class="opt__radio" aria-hidden="true"></span>
+              <span>Last enrolled</span>
+            </label>
+            <label class="opt">
+              <input type="radio" name="course-sort" [checked]="sort() === 'title'" (change)="setSort('title')" />
+              <span class="opt__radio" aria-hidden="true"></span>
+              <span>Title (A–Z)</span>
+            </label>
+          </fieldset>
+        </div>
+      }
+    </div>
+  </div>
+
+  @if (notice(); as message) {
+    <lms-banner variant="outline" class="courses__notice">{{ message }}</lms-banner>
+  }
+
+  @if (loading()) {
+    <p class="lms-muted" role="status">Loading your courses…</p>
+  } @else if (error(); as message) {
+    <lms-banner variant="outline">{{ message }}</lms-banner>
+    <div class="courses__retry"><lms-button size="sm" (click)="load()">Try again</lms-button></div>
+  } @else if (courses().length === 0) {
+    <p class="lms-muted">You are not enrolled in any course yet.</p>
+  } @else if (visible().length === 0) {
+    <p class="lms-muted">No courses match your filters.</p>
+    <div class="courses__retry"><lms-button size="sm" (click)="clearFilters()">Clear filters</lms-button></div>
+  } @else {
+    <div class="courses__list">
+      @for (course of visible(); track course.course_id) {
+        <article class="course">
+          @if (course.certificate_eligible) {
+            <lms-banner class="course__banner">
+              You meet certificate criteria for this course.
+              <button type="button" class="course__link" (click)="soon('Get Certified!')">Get Certified!</button>
+            </lms-banner>
+          } @else {
+            <lms-banner variant="outline" class="course__banner">
+              You are not eligible for a certificate.
+              <button type="button" class="course__link" (click)="soon('Progress and grades')">View grades.</button>
+            </lms-banner>
+          }
+
+          <div class="lms-card course__card">
+            <div class="course__thumb" aria-hidden="true">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                   stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z" /><path d="M4 5.5v16" /><path d="M9 8h7" /></svg>
+            </div>
+            <div class="course__info">
+              <h2 class="course__title">
+                <a class="lms-link" [routerLink]="['/courses', course.course_id]">{{ course.title }}</a>
+              </h2>
+              <p class="lms-muted">{{ course.publisher }} · {{ course.code }} · Course ends {{ date(course.ends_on) }}</p>
+            </div>
+            <lms-button size="sm" (click)="open(course)">View Course</lms-button>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>
