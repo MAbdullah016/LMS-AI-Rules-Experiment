@@ -4,7 +4,7 @@
   "private": true,
   "description": "LMS Management monorepo. One Angular workspace, three apps (admin-portal, instructor-portal, student-portal) sharing ./shared. Frontend only for now.",
   "scripts": {
-    "prepare": "bash ai-rules-sync/sync.sh",
+    "prepare": "node scripts/run-ai-rules-sync.mjs",
     "ng": "ng",
     "student": "ng serve student-portal --port 4200",
     "student:build": "ng build student-portal",
@@ -13,7 +13,11 @@
     "student:dev": "concurrently -k -n api,web \"npm:mock-api\" \"npm:student\"",
     "admin:build": "ng build admin-portal",
     "admin:dev": "concurrently -k -n api,web \"npm:mock-api\" \"npm:admin\"",
-    "dev:all": "concurrently -k -n api,student,admin \"npm:student\" \"npm:admin\""
+    "dev:all": "concurrently -k -n api,student,admin \"npm:student\" \"npm:admin\"",
+    "e2e": "playwright test --config=apps/e2e/playwright.config.ts",
+    "e2e:install": "playwright install chromium",
+    "test:register-schema": "tsx --test shared/validation/schemas/register-applicant.schema.test.ts",
+    "test:applicants-register": "tsx --test --tsconfig tsconfig.server.json shared/services/test/applicants-register.test.ts"
   },
   "dependencies": {
     "@angular/common": "^20.0.0",
@@ -33,6 +37,7 @@
     "typescript": "~5.8.0",
     "tsx": "^4.19.0",
     "concurrently": "^9.0.0",
-    "@types/node": "^22.0.0"
+    "@types/node": "^22.0.0",
+    "@playwright/test": "^1.49.0"
   }
 }

@@ -13,6 +13,7 @@
   ],
   "exclude": [
     "../../shared/services/test/**",
-    "../../shared/validation/angular/**/*.spec.ts"
+    "../../shared/validation/angular/**/*.spec.ts",
+    "../../shared/**/*.test.ts"
   ]
 }
