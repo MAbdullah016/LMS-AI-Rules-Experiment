@@ -1,5 +1,4 @@
-from apps.backend.user_authentication.domain.application.interfaces.message_data import MessageDataInterface
-
+from user_authentication.domain.application.interfaces.message_data import MessageDataInterface
 
 class MessageBoundaries:
 
