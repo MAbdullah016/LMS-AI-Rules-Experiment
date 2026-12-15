@@ -23,6 +23,7 @@ Before marking a task `saved`, feature-check keeps tests that need no product-co
 ## In code
 
 - **A01-0:** Node tests — `npm run test:register-schema`, `npm run test:applicants-register` (mock registration + validation).
+- **A01-0 feature-check:** Playwright `apps/e2e/specs/student/A01-register.spec.ts` (`npm run e2e -- --project=student-portal {file}`); API exam `npm run test:a01-feature-check-api`.
 
 ## Dev smoke
 
