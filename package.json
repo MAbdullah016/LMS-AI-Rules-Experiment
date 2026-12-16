@@ -18,7 +18,9 @@
     "e2e:install": "playwright install chromium",
     "test:register-schema": "tsx --test shared/validation/schemas/register-applicant.schema.test.ts",
     "test:applicants-register": "tsx --test --tsconfig tsconfig.server.json shared/services/test/applicants-register.test.ts",
-    "test:a01-feature-check-api": "tsx --test --tsconfig tsconfig.server.json shared/services/test/a01-register-feature-check.test.ts"
+    "test:a01-feature-check-api": "tsx --test --tsconfig tsconfig.server.json shared/services/test/a01-register-feature-check.test.ts",
+    "test:applicants-eligibility": "tsx --test --tsconfig tsconfig.server.json shared/services/test/applicants-eligibility.test.ts",
+    "test:a02-eligibility-feature-check-api": "tsx --test --tsconfig tsconfig.server.json shared/services/test/a02-eligibility-feature-check.test.ts"
   },
   "dependencies": {
     "@angular/common": "^20.0.0",
