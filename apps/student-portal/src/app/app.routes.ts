@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { AUTH_ROUTES, COURSE_PAGE_ROUTE } from '@lms/features';
-import { accountGuard, applicantSessionGuard, enrolledGuard } from './features/apply/apply.guards';
+import { applicantSessionGuard, createPasswordGuard, enrolledGuard } from './features/apply/apply.guards';
 import { learnerGuard } from './features/learner/learner.guards';
 import { orientationGuard } from './features/orientation/orientation.guards';
 
@@ -45,7 +45,7 @@ export const routes: Routes = [
       },
       {
         path: 'create-password',
-        canActivate: [accountGuard],
+        canActivate: [createPasswordGuard],
         loadComponent: () =>
           import('./features/apply/create-password/create-password.component').then((m) => m.CreatePasswordComponent),
       },

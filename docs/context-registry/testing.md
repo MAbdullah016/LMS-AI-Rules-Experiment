@@ -28,6 +28,8 @@ Before marking a task `saved`, feature-check keeps tests that need no product-co
 
 - **A01-0:** `npm run test:register-schema`, `npm run test:applicants-register`; feature-check API exam `npm run test:a01-feature-check-api`.
 - **A01-0 UI:** `apps/e2e/specs/student/A01-register.spec.ts` — `npm run e2e -- --project=student-portal apps/e2e/specs/student/A01-register.spec.ts`.
+- **A02-0 API:** `npm run test:applicants-eligibility`, `npm run test:a02-eligibility-feature-check-api`.
+- **A02-1 UI:** `apps/e2e/specs/student/A02-eligibility.spec.ts` — requires `npm run student:dev`; `npm run test:eligibility-reassessment` for reassessment gate unit checks.
 
 ## Dev smoke
 

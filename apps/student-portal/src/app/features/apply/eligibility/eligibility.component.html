@@ -12,16 +12,24 @@
     @if (r.eligible) {
       <lms-banner>
         <strong>Eligible.</strong> Your application passed automatic verification.
-        Continue to the short needs assessment.
       </lms-banner>
       <div class="eligibility__actions">
-        <lms-button size="sm" (click)="next()">Start needs assessment</lms-button>
+        <lms-button size="sm" (click)="continueToCreatePassword()">Continue to create password</lms-button>
       </div>
     } @else {
       <lms-banner variant="outline">
         <strong>Not eligible.</strong> {{ r.reason }}
-        We have sent you a notification by {{ r.notified_via === 'SMS' ? 'SMS' : 'email' }}.
+        @if (r.notified_via) {
+          <span>
+            We have sent you a notification by {{ r.notified_via === 'SMS' ? 'SMS' : 'email' }}.
+          </span>
+        }
       </lms-banner>
+      @if (reassessment(); as affordance) {
+        <div class="eligibility__actions">
+          <lms-button size="sm" (click)="onReassessment()">{{ affordance.label }}</lms-button>
+        </div>
+      }
     }
   }
 </section>
