@@ -6,7 +6,7 @@
 2. [product/constraints.md](product/constraints.md) — dual track (Angular mock API + Django backend).
 3. Root [AGENTS.md](../AGENTS.md) and `.cursor/commands/`.
 
-Bootstrap completed on `practice-lms`. **Next:** Phase 0 — `/run-ingest-spec` for missing screen specs (e.g. A-01); existing [tasks/student/A01-tasks.md](tasks/student/A01-tasks.md) preserved.
+Bootstrap completed on `practice-lms`. **A-01 Phase 0:** retrospective draft + [product/A-01-functional-reconstruction.md](product/A-01-functional-reconstruction.md) (not an approved spec). **Next:** `/run-requirements` on `docs/screens/drafts/student/A-01-register-draft.md` to author canonical `docs/screens/student/A-01-register.md`.
 
 ## Architecture
 

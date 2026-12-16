@@ -20,7 +20,9 @@ Practice repo for LMS Management Platform agent workflow. Bootstrap reflects **t
 | `apps/backend/README.md` | yes | Django run/test split, directory map |
 | `docs/architecture/users-architecture.md` | yes | Authoritative **Users** module architecture |
 | `docs/WALKTHROUGH.md` | partial | Orientation only; not registry **In code** |
-| `docs/tasks/student/A01-tasks.md` | no | Preserved delivery; not expanded at bootstrap |
+| `docs/tasks/student/A01-tasks.md` | yes (A-01 ingest) | R-A01 traceability + QA; not normative Rules |
+| `docs/product/A-01-functional-reconstruction.md` | yes | Retrospective A-01 only — not approved spec |
+| `docs/WALKTHROUGH.md` | yes (A-01 ingest) | Register flow orientation |
 | `docs/README.md` | yes | Extended with registry pointer |
 
 ## Conflicts to resolve in later phases
