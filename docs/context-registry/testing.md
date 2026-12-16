@@ -7,6 +7,7 @@
 | **Shared unit (Node)** | `shared/**/*.test.ts` | `npx tsx --test {file}` or named `npm run test:*` scripts |
 | **Frontend typecheck** | `apps/*-portal/` | Stack `typecheck`: `npx ng build {app} --configuration=development` |
 | **Django users unit** | `apps/backend/users/tests/unit/` | `cd apps/backend && python -m unittest discover -s users/tests -v` |
+| **Django apply track** | `apps/backend/applicants/tests/`, `user_authentication/tests/` | See § Django apply track below (gates land with **DJ** tasks) |
 | **Feature check (UI)** | `apps/e2e/specs/` | Saved Playwright scripts per task |
 | **E2E suite** | `apps/e2e/specs/` | Phase 6 — `npm run e2e -- --project={app}` |
 
@@ -34,3 +35,20 @@ Before marking a task `saved`, feature-check keeps tests that need no product-co
 ## Dev smoke
 
 UI tasks needing a running app: `npm run student:dev` (mock API + student on `:4200`) or `admin:dev` on `:4201` — see `workflow.md` `dev_server`.
+
+## Django apply track
+
+Delivery plan: [docs/tasks/backend/DJ-apply-applicants-tasks.md](../tasks/backend/DJ-apply-applicants-tasks.md). Mock A-01/A-02 exams and E2E remain the default regression; Django commands are added as tasks close.
+
+| Task | Target gate (when implemented) |
+|------|--------------------------------|
+| **DJCLN-0** | `cd apps/backend && python manage.py check` |
+| **DJA01-1** | `python -m unittest discover -s applicants/tests -p 'test_*entity*.py' -v` (or paths named in task closeout) |
+| **DJA01-2** | `python -m unittest discover -s user_authentication/tests -p 'test_*applicant*' -v` |
+| **DJA01-3** | `python -m unittest applicants.tests.unit.test_register_applicant -v` |
+| **DJA01-6** | Documented register API suite (DJ-QA-08–13 analogues) |
+| **DJA02-4** | Documented eligibility API suite (after **DJA02-3** unblocked) |
+
+Optional root script (future): `npm run test:django-applicants-register` — add in **DJA01-6** only when unittest entry exists.
+
+**Django UI/E2E:** not required for DJ track closeout; mock `npm run e2e` stays authoritative for A-01/A-02 until product adds a Django E2E project.

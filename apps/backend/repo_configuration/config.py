@@ -15,9 +15,6 @@ from activity.infrastructure.repository.memory.activity import InMemoryActivityR
 from applicants.infrastructure.repository.djangodb.applicant import DjangoApplicantRepository
 from applicants.infrastructure.repository.memory.applicant import InMemoryApplicantRepository
 
-from registration.infrastructure.repository.djangodb.registration import DjangoRegistrationRepository
-from registration.infrastructure.repository.memory.registration import MemoryRegistrationRepository
- 
 _BACKEND = settings.REPOSITORY_BACKEND
  
  
@@ -31,10 +28,8 @@ _activity_repository_django = DjangoActivityRepository()
 _activity_repository_memory = InMemoryActivityRepository()
 _applicant_repository_django = DjangoApplicantRepository()
 _applicant_repository_memory = InMemoryApplicantRepository()
-_registration_repository_memory = MemoryRegistrationRepository()
-_registration_repository_django = DjangoRegistrationRepository()
- 
- 
+
+
 class ConfigurationRepository:
     @classmethod
     def user_repository(cls):
@@ -66,12 +61,6 @@ class ConfigurationRepository:
             return _applicant_repository_memory
         return _applicant_repository_django
 
-    @classmethod
-    def registration_repository(cls):
-        if _BACKEND == "MEMORY":
-            return _registration_repository_memory
-        return _registration_repository_django
- 
     @classmethod
     def reset_memory_repositories(cls):
         if _BACKEND != "MEMORY":

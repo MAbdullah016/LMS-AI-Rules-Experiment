@@ -21,7 +21,6 @@ MODULE_MAPPING = {
     "user_role": ("USER_ROLE", "user role", "a"),
     "applicants": ("APPLICANTS", "applicant", "an"),
     "user_authentication": ("USER_AUTHENTICATION", "authentication", "an"),
-    "registration": ("REGISTRATION", "registration", "a"),
 }
 
 MODULE_BY_CODE = {

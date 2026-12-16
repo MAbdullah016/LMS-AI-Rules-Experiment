@@ -67,7 +67,6 @@ INSTALLED_APPS = [
     "user_authentication",
     "activity",
     "applicants",
-    "registration",
     # "instructors",
     # "classes",
 ]

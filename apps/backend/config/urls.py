@@ -9,5 +9,4 @@ urlpatterns = [
     path("api/v1/user-roles/", include("user_role.urls")),
     path("api/v1/", include("activity.urls")),
     path("api/v1/", include("applicants.urls")),
-    path("api/v1/", include("registration.urls")),
 ]
