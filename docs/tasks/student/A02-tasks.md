@@ -25,7 +25,7 @@ Django Applicants eligibility HTTP is **out of scope** for these tasks (spec § 
 R-A02-15 · ~ `shared/services/test/handlers/applicants.handlers.ts` (mock-data) ~ `shared/services/handlers/eligibilityHandler.ts` (api-client) · tests `shared/services/test/applicants-eligibility.test.ts` (mock-data), `shared/services/test/a02-eligibility-feature-check.test.ts` (mock-data)
 Try: With applicant JWT after registration, call `GET /api/v1/applicants/eligibility/`; repeat with `eligible: false` on store record and with staff/missing token. See: 200 bodies keep **`eligible`** and **`application_status`** as separate fields (pass may return `eligible: true` + `REGISTERED`); ineligible returns `NOT_ELIGIBLE` + reason/notified_via; 403/404 on wrong token kind or missing applicant. Contract: `EligibilityResponse` / `EligibilityResult` (spec § API contracts); path `GET /api/v1/applicants/eligibility/`. Do **not** add reassessment wire fields or Django views.
 
-- [ ] ### A02-1 — student-portal: extend Apply Eligibility surface (five layout states, pass → Create Password, reassessment gate stub)
+- [x] ### A02-1 — student-portal: extend Apply Eligibility surface (five layout states, pass → Create Password, reassessment gate stub)
 R-A02-01,R-A02-02,R-A02-03,R-A02-04,R-A02-05,R-A02-06,R-A02-07,R-A02-08,R-A02-09,R-A02-10,R-A02-11,R-A02-12,R-A02-13,R-A02-16,R-A02-17 · ~ `apps/student-portal/src/app/features/apply/eligibility/eligibility.component.ts` (student-portal) ~ `apps/student-portal/src/app/features/apply/eligibility/eligibility.component.html` (student-portal) ~ `apps/student-portal/src/app/features/apply/apply.guards.ts` (student-portal) · tests `apps/student-portal/src/app/features/apply/eligibility/eligibility.component.spec.ts` (student-portal), `apps/e2e/specs/student/A02-eligibility.spec.ts` (e2e) · deps ← A02-0
 Try: Register then open Eligibility; probe load error + **Try again**; use store `eligible: false` for fail path; on pass click **Continue to create password**. Open `/apply/eligibility` without session → Register. See: **Loading**, **ShowingEligible**, **ShowingNotEligible**, **LoadFailed**, **ReassessmentOffered** absent when mock sends no permission (R-A02-13); badge from `application_status` only; no needs-assessment or password API on this route (R-A02-16). Contract: `getEligibility()` → `Envelope<EligibilityResponse>`; navigation `/apply/create-password`. Reassessment: expose a single gated affordance via a small helper that reads **future** server permission only — **no invented HTTP**; mock remains inert until wire exists.
 
@@ -72,7 +72,7 @@ Try: Register then open Eligibility; probe load error + **Try again**; use store
 ## Feature check
 
 - A02-0: saved `shared/services/test/a02-eligibility-feature-check.test.ts` (QA-20–23; API task — no browser)
-- A02-1: saved `apps/e2e/specs/student/A02-eligibility.spec.ts` (deferrals above; not run)
+- A02-1: saved `apps/e2e/specs/student/A02-eligibility.spec.ts` + `npm run test:eligibility-reassessment` (QA-24–28 E2E; QA-29 unit; 2026-12-16 run)
 
 ## Completed
 
@@ -88,6 +88,17 @@ Try: Register then open Eligibility; probe load error + **Try again**; use store
 **Touch:** mock-data (`shared/services/test`), api-client (`eligibilityHandler.ts` verified, not modified in shipped work)
 
 Red run: not recorded (handler pre-existed; task added tests only).
+
+### A02-1 — done
+
+**Shipped:** Eligibility screen — five states, `getEligibility()` integration, pass continue → `/apply/create-password`, fail/load/reassessment-gate stub; `createPasswordGuard` on route (session only — see A-03 dependencies); E2E + unit tests.
+**Review focus:** Create Password route/handler eligibility enforcement deferred to A-03; do not treat journey as ADR-complete.
+**Human look:**
+- New types: none
+- New saved keys or fields: none on eligibility GET
+- New public functions: `reassessmentAffordance()` (returns null until wire exists)
+**Patterns:** Reassessment gate in `eligibility-reassessment.ts`; colocated tsx unit spec; Playwright spec mirrors A-01 register helpers.
+**Touch:** student-portal (eligibility, guards, routes), e2e, `package.json` script, `docs/context-registry/testing.md`
 
 ## Verification (A02-0)
 
@@ -129,8 +140,53 @@ Red run: not recorded (handler pre-existed; task added tests only).
 | R-A02-12 | A02-1 | QA-26 |
 | R-A02-13 | A02-1 | QA-29 |
 | R-A02-15 | A02-0 | QA-20–23 · saved exam + builder suite (6/6) |
-| R-A02-16 | A02-1 | code review + E2E (no password route from fail) |
+| R-A02-16 | A02-1 | Static: `eligibility.component.*` calls only `getEligibility()`; no `createPassword`/login APIs; E2E fail path has no continue |
 | R-A02-17 | A02-1 | QA-25 |
+
+## Verification (A02-1)
+
+**Status:** PASS (A02-1 scope only) · **Blocking:** none for Eligibility screen task · **Feature-check:** saved (5/5 E2E, 2/2 unit, build pass) · **Not claimed:** ADR-complete Create Password journey or server-side eligibility enforcement on `/apply/create-password`.
+
+**Graded:** Task Try/See/Contract; R-A02-01–R-A02-13, R-A02-16, R-A02-17 (not R-A02-15 — A02-0).
+
+### Suite (this run)
+
+| Gate | Result | Command |
+|------|--------|---------|
+| Reassessment unit | pass | `npm run test:eligibility-reassessment` (2/2) |
+| Typecheck | pass | `npx ng build student-portal --configuration=development` |
+| Feature-check E2E | pass | `npm run e2e -- --project=student-portal apps/e2e/specs/student/A02-eligibility.spec.ts` (5/5) |
+
+**Prerequisite:** `npm run student:dev` (mock `:3000`, portal `:4200`).
+
+### Five UI states (spec layout)
+
+| State | Evidence |
+|-------|----------|
+| Loading | `role=status` copy in template; E2E reaches eligible after register (transient) |
+| ShowingEligible | E2E eligible banner + **Continue to create password** + **Registered** badge |
+| ShowingNotEligible | E2E mocked GET ineligible — reason, notification, no continue |
+| LoadFailed | E2E abort + **Try again** → eligible |
+| ReassessmentOffered (absent) | Unit + E2E ineligible — no reassessment control (mock has no permission wire) |
+
+`eligible` branches UI; `application_status` drives badge via `ApplyFlowService` on GET success (pass may show **Registered** while `eligible: true` — unresolved OQ).
+
+### R-A02-16 verification
+
+`apps/student-portal/src/app/features/apply/eligibility/eligibility.component.ts` imports **`getEligibility` only** from `@lms/services`; navigation is `Router.navigateByUrl` to create-password when `result.eligible` — **no** `createPassword()`, **no** sign-in/login calls on this route.
+
+## A-03 dependencies (outside A02-1 grade)
+
+Recorded per guard investigation — **not** fixed in A02-1 feature-check:
+
+| Gap | Detail | Owner |
+|-----|--------|--------|
+| **Create Password route gate** | `createPasswordGuard` (`apply.guards.ts`) checks **Applicant session only** — does **not** verify eligibility pass. Direct URL `/apply/create-password` is reachable with session before/without pass. | **A-03** (guard and/or server progress) |
+| **Mock password POST** | `shared/services/test/handlers/account.handlers.ts` — `POST /api/v1/applicants/password/` requires `enrolment.status === 'ENROLLED` (`NOT_ENROLLED`), **not** `eligible` / eligibility pass. Misaligned with ADR U-2/U-3 target; does not secure happy-path password submit after eligibility-only register. | **A-03** (handler + client contract) |
+| **Create Password UI** | Legacy step 6 / enrolment-oriented copy; submit still calls existing `createPassword()` | **A-03** |
+| **`accountGuard`** | Retained in `apply.guards.ts`; unused on routes — legacy enrol-first reference | **A-03** reconciliation |
+
+**Explicit:** A02-1 proves Eligibility behaviour and **continue-after-pass navigation** only. Full pre-login Create Password security is **not** ADR-complete until A-03.
 
 ## Registry updates
 
