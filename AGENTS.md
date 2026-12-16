@@ -6,4 +6,5 @@
 
 - **Cursor workflow** (commands, phase prompts, skills) lives in the shared [ai-rules](https://github.com/khobabc/ai-rules) bundle: `.cursor` → `ai-rules/dotcursor`. Run **`/adopt-ai-rules`** to migrate or bump; see [ADOPTION.md](https://github.com/khobabc/ai-rules/blob/main/docs/ADOPTION.md).
 
-- Raw walkthrough and architecture notes under `docs/` are orientation only until ingested into `docs/context-registry/`.
+- **Dual track:** Angular + Node mock API (default dev) and Django `apps/backend/` — see `docs/product/constraints.md`. Users module: `docs/architecture/users-architecture.md`.
+- `docs/WALKTHROUGH.md` is orientation only until ingested. `docs/tasks/**` is delivery status, not normative Rules.

@@ -26,3 +26,7 @@ htmlcov/
 
 # Logs
 *.log
+
+# Agent scratch (promote to registry before commit)
+docs/context-registry/tmp/*
+!docs/context-registry/tmp/.gitkeep
