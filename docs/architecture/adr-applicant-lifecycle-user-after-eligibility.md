@@ -84,7 +84,7 @@ Registration is a separate Django app with its own entity, repositories, and act
 - **No User account at Registration, at Eligibility alone, or on Eligibility failure** (U-5 — §4.7). Persist an **Applicant** record and evaluate eligibility under the pre-login Applicant session.  
 - **User and password together:** on **Create Password** submission after eligibility pass, **Authentication** validates the password, coordinates **User** creation via **Users** (`CreateUserUseCase`, role **`APPLICANT`**), hashes and stores the credential, then **Applicants** links the Applicant to that User (§4.5–4.6).  
 - **Authentication** owns credentials and **login / tokens**; **do not** use the prior **`PASSWORD_SETUP`**-first flow for this journey (§4.5 — superseded).  
-- **After login**, **Applicants** exposes **application progress** and **next step**; the client routes the applicant to **Needs Assessment**.  
+- **After login**, **Applicants** exposes **`GET /api/v1/applicants/me/progress/`** (proposed — §7.2); the client navigates per **`next_step`**.  
 - **User role** remains **`APPLICANT`** from User creation through password, login, Needs Assessment, and Placement; **`LEARNER`** only after successful **Enrolment Confirmation** (see §4.4).  
 - **Two authentication contexts** — pre-login Applicant session vs post-login User session — are distinct (see §6.3–6.4; U-2 resolved).  
 - **Registration** Django app remains until migration is complete; responsibilities **move incrementally** into Applicants.
@@ -107,7 +107,7 @@ Registration is a separate Django app with its own entity, repositories, and act
 - Registration (eventually absorbed from `apps/backend/registration/`).  
 - Eligibility evaluation, **result persistence**, permitted corrections, and **reassessment** (policy-controlled — §4.7).  
 - Needs Assessment, Placement, **Enrolment Confirmation** (application rules and persistence).  
-- **Application status** and **progress** (current step, completed stages, domain fields).  
+- **Application status** and **progress** (current step, completed stages, domain fields), including the **proposed** read model exposed at **`GET /api/v1/applicants/me/progress/`** (§7.2 — U-6; **not implemented**).  
 - **Applicant** aggregate / record lifecycle before and after User exists.  
 - **Determining** when enrolment is confirmed (application reached the confirmed state).
 
@@ -120,7 +120,7 @@ Registration is a separate Django app with its own entity, repositories, and act
 
 **Must not:**
 
-- Decide eligibility on the **client** — the student portal **must** follow **server-persisted** eligibility outcomes and gates (§4.7).  
+- Decide eligibility or **application progress / `next_step`** on the **client** — the student portal **must** follow **server-persisted** outcomes (§4.7, §7.2).  
 
 **Must not own:**
 
@@ -337,11 +337,13 @@ sequenceDiagram
     Auth-->>UI: User session access/refresh (role APPLICANT)
     UI->>UI: replace pre-login Applicant session with User session only (§6.4)
     Note over UI,App: Phase 5–7 — post-login User auth context (role APPLICANT)
-    UI->>App: GET application progress (User bearer)
-    App->>Usr: resolve user from token (Authentication validated)
-    App->>App: resolve linked Applicant by user_id — not client applicant_id
-    App-->>UI: next_step = needs-assessment, status, completed stages
-    UI->>UI: navigate to /apply/needs-assessment
+    UI->>Mock: GET /api/v1/applicants/me/progress/ (User bearer)
+    Note over Auth: Authentication validates identity only — does not own progress
+    Mock->>App: Applicants progress use case
+    App->>App: resolve Applicant by authenticated user_id — no client applicant_id
+    App->>App: load persisted state; compute next incomplete step
+    App-->>UI: application_status, completed_steps, next_step (proposed schema)
+    UI->>UI: navigate per next_step (e.g. /apply/needs-assessment)
     UI->>Mock: POST applicants/assessment, GET placement
     UI->>Mock: POST applicants/enrol (enrolment confirmation)
     Mock->>App: confirm enrolment; persist application state
@@ -363,7 +365,7 @@ sequenceDiagram
 | UI | Applicants | Handlers in `shared/services/handlers/` → public or authenticated applicant/user APIs |
 | UI | Authentication | Account+password submit (contract TBD — **not** assumed to be token-based **`auth/create-password/`**); **`POST auth/login/`** |
 | Pre-login APIs | Applicants / mock router | **Applicant session** only — register, eligibility, reassessment; Create Password gated on **pass** (§4.7) |
-| Post-login APIs | Applicants | **User session** only — resolve Applicant via `user_id` from authenticated identity (§6.3–6.4) |
+| Post-login APIs | Applicants | **User session** only — e.g. **`GET /api/v1/applicants/me/progress/`** (§7.2); resolve Applicant via `user_id`; **no** client `applicant_id` |
 
 **Explicit non-goal:** Introduce new gateway/contract frameworks not already present in `apps/backend/` (no new architectural pattern beyond use-case + repository style documented in `users-architecture.md`).
 
@@ -404,8 +406,8 @@ sequenceDiagram
 |-----------|------|
 | **Precondition** | Eligibility passed; **Authentication** coordinated **User + credential** creation and **Applicants** linked Applicant (§4.5–4.6); applicant **logged in** via normal login. |
 | **Issued** | Normal authenticated **User** session (access/refresh) from **Authentication** — same family as staff/learner login, with role **`APPLICANT`** until enrol. |
-| **Applicant resolution** | **Applicants** resolves the linked Applicant via **user_id** from authenticated identity (linked at password submit — `applicants/by-user/<user_id>/` or equivalent use case), **not** from client `applicant_id`. |
-| **Permitted operations** | Application **progress** read; Needs Assessment through **Enrolment Confirmation** while role remains **`APPLICANT`**. |
+| **Applicant resolution** | **Applicants** resolves the linked Applicant via **user_id** from the authenticated User session (e.g. progress use case behind **`GET /api/v1/applicants/me/progress/`** — §7.2), **not** from client `applicant_id`. |
+| **Permitted operations** | **`GET /api/v1/applicants/me/progress/`** (proposed); Needs Assessment through **Enrolment Confirmation** while role remains **`APPLICANT`**. |
 | **Isolation** | Authenticated User may access **only** the Applicant record linked to that `user_id`. |
 
 #### Comparison (proposed)
@@ -424,12 +426,13 @@ sequenceDiagram
 1. User completes password setup and **login** (Authentication).  
 2. Client **replaces** the pre-login Applicant session with the **User** session in `tokenStore` (or equivalent) — **do not** treat both as simultaneously authoritative for apply APIs.  
 3. Subsequent apply calls use **User** bearer only; Applicants resolves Applicant server-side.  
-4. Client routes to **Needs Assessment** using **application progress** from Applicants (§7).
+4. Client calls **`GET /api/v1/applicants/me/progress/`** (proposed) and navigates per returned **`next_step`** — **must not** override server progress (§7.2).
 
 **Security and architectural requirements:**
 
 - **No** shared guard or permission matrix implied between Applicant JWT and User token without explicit design per context.  
-- **No** trust of client-supplied `applicant_id` on post-login routes.  
+- **No** trust of client-supplied `applicant_id` on post-login routes (including progress).  
+- **No** client-side recomputation of **`next_step`** or **`completed_steps`** that contradicts Applicants (§7.2).  
 - **Enforce** one Applicant row per authenticated User for apply data access.  
 - **Role** remains **`APPLICANT`** after login until **Enrolment Confirmation** promotes to **`LEARNER`** (U-1) — auth context is User, role is still apply-phase.  
 - **No** new gateway or contract layer beyond existing use-case boundaries (§5.2).
@@ -445,19 +448,41 @@ sequenceDiagram
 - **Mock:** `backend/applicants.json` — `ApplicantRecord` adds `eligible`, `answers`, `placement`, `enrolment`, optional `user_id` (`shared/services/test/applicantStore.ts`).  
 - **Django:** `application_status` on `Applicant` model; no **existing** HTTP API for “next step” or partial progress for UI resume.
 
-### 7.2 **Proposed** behaviour
+### 7.2 Application progress endpoint (resolved — U-6, **proposed — not implemented**)
 
-After login, client calls an **Applicants-owned** read with the **User** session only (§6.3), returning at minimum:
+**Decision:** **Applicants** owns a single **read** endpoint for post-login resume and stepper sync:
 
-- `application_status` (aligned with `shared/types/applicant/applicant.types.ts` `ApplicationStatus` where applicable).  
-- **Next step** / route hint: `needs-assessment` when eligibility complete and password/login complete.  
-- Completed milestones (e.g. eligibility checked, password set) for guard and stepper sync.
+| Attribute | Rule |
+|-----------|------|
+| **Method and path (proposed)** | **`GET /api/v1/applicants/me/progress/`** |
+| **Module** | **Applicants** (view/use case under `apps/backend/applicants/`; mock handler equivalent in dual-track) |
+| **Authentication** | **Authenticated User session** required (User bearer). **Authentication** establishes identity only — **does not** own application progress. |
+| **Authorization / lookup** | **Applicants** resolves the linked **Applicant** from the authenticated **`user_id`**. The client **must not** send **`applicant_id`** to select which record to read. |
+| **Behaviour** | Load **persisted** application state; determine the **next incomplete step** server-side. |
+| **Response (minimum fields, proposed)** | `application_status`, `completed_steps`, `next_step` — wire names and enums subject to implementation specs / OpenAPI; align `application_status` with `shared/types/applicant/applicant.types.ts` `ApplicationStatus` where applicable. |
+| **Client** | **Student Portal** navigates and gates apply routes from **`next_step`**; **must not** independently calculate or override backend progress. |
 
-**Resume rule:** If eligibility and account setup are complete and assessment not finished → **Needs Assessment**, not Register.
+**Illustrative response (not a final API contract):**
 
-**UI:** Replace reliance on `ApplyFlowService` alone for resume; treat server response as source of truth after login (service may still cache for shell stepper).
+```json
+{
+  "application_status": "ELIGIBILITY_PASSED",
+  "completed_steps": ["registration", "eligibility"],
+  "next_step": "needs_assessment"
+}
+```
 
-### 7.3 Stepper (proposed)
+The example values are **illustrative** only. Step identifiers, status literals, and HTTP error shapes are **TBD** at implementation time.
+
+### 7.3 Resume and UI behaviour (proposed)
+
+After login, the client **must** use **`GET /api/v1/applicants/me/progress/`** (§7.2) as the source of truth for resume (§6.4).
+
+**Resume rule:** When eligibility and account setup are complete and assessment is not finished → **`next_step`** indicates **Needs Assessment**, not Register.
+
+**UI:** Replace reliance on `ApplyFlowService` alone for resume after login; the service may still **cache** the server response for shell stepper display but **must not** override **`next_step`** from Applicants.
+
+### 7.4 Stepper (proposed)
 
 Update `APPLY_STEPS` order to match §1.1; step indices must align with server `next_step` (implementation detail — not in this ADR).
 
@@ -472,6 +497,7 @@ Update `APPLY_STEPS` order to match §1.1; step indices must align with server `
 | `registration/operations/registration.py` | Creates User + Applicant at register | Register path creates **Applicant only**; move into Applicants use case over time |
 | `applicants/models/applicant.py` | `user` FK required | **`user` nullable** until link at password submit (U-4) |
 | Eligibility / stages | Not implemented | New Applicants views/use cases |
+| Application progress API | Not implemented | **Proposed:** `GET /api/v1/applicants/me/progress/` (§7.2) |
 | `user_authentication` | **`PASSWORD_SETUP`** + `CreatePasswordUseCase` requires **existing User** (`auth/create-password/`) | **Retain** for other flows if needed; **apply** journey uses coordinated account+password use case (§4.5) — adapt or add, no second password store |
 | `config/urls.py` | Includes `registration.urls` | Keep until alias/redirect period ends |
 
@@ -483,12 +509,12 @@ Update `APPLY_STEPS` order to match §1.1; step indices must align with server `
 | After eligibility | Status only | **No User**; gate Create Password on eligibility only |
 | `account.handlers.ts` | `ENROLLED` gate; applicant JWT + `/applicants/password/` creates **LEARNER** | **Migration:** post-eligibility combined User+password + **APPLICANT** role; Applicants link; idempotent; **not** enrol-gated |
 | Create password URL | **Existing** `/api/v1/applicants/password/` (`api_url.ts`) | Implement §4.5 contract (path/body TBD in specs); **do not** assume **`PASSWORD_SETUP`** token shape |
-| Progress endpoint | Absent | Add Applicants handler for post-login resume |
+| Progress endpoint | Absent | **Proposed:** `GET /api/v1/applicants/me/progress/` — Applicants handler; User auth; §7.2 (**not implemented**) |
 | `applicantHandler.ts` | Stores applicant JWT at register | Pre-login only; login replaces session |
 
 ### 8.3 Shared Angular / types
 
-- `shared/services/api_url.ts` — may need progress endpoint and revised gating documented in future screen specs.  
+- `shared/services/api_url.ts` — future screen specs should document the **proposed** `GET /api/v1/applicants/me/progress/` constant when implemented.  
 - **Do not change** in this ADR phase: handlers, guards, routes (per restrictions).  
 - `docs/screens/student/A-01-register.md` remains mock-scoped registration **as shipped** until a requirements revision explicitly alters journey.
 
@@ -524,7 +550,7 @@ Update `APPLY_STEPS` order to match §1.1; step indices must align with server `
 
 - Product sign-off on this ADR.  
 - Applicants architecture doc (optional companion to `users-architecture.md`).  
-- Screen specs for eligibility exit, create-password placement, sign-in resume, and progress API.  
+- Screen specs for eligibility exit, create-password placement, sign-in resume, and **`GET /api/v1/applicants/me/progress/`** wire contract (beyond ADR illustrative example).  
 - Registry updates (`auth.md`, `data-layer.md`, `data-model.md`) when implementation starts — **not part of this documentation-only change**.
 
 ### 10.3 Resolved decisions
@@ -536,12 +562,12 @@ Update `APPLY_STEPS` order to match §1.1; step indices must align with server `
 | **U-3** | **Account + password creation** | **Together** after eligibility pass on password submit; **Authentication** validates password, coordinates **`CreateUserUseCase`**, stores credential; **no** apply-flow reliance on unchanged **`PASSWORD_SETUP`** + existing **`CreatePasswordUseCase`**; **no** second password store; setup token **not assumed** (§4.5). |
 | **U-4** | **Applicant–User link** | **Applicants** links after successful coordinated account+password; **`Applicant.user` nullable** before link; idempotent; guards against duplicate User / partial failure (§4.6). |
 | **U-5** | **Failed Eligibility and reassessment** | **No User** and **no** password on fail; result persisted; correction/reassess under Applicants; pass → Create Password; Auth/Users inactive until pass + password submit; client must not override server eligibility (§4.7). |
+| **U-6** | **Application progress API** | **`GET /api/v1/applicants/me/progress/`** (Applicants); User session; resolve Applicant by `user_id`; response includes `application_status`, `completed_steps`, `next_step`; client navigates per `next_step` — **proposed, not implemented** (§7.2). |
 
 ### 10.4 Unresolved decisions (explicit)
 
 | ID | Topic | Notes |
 |----|--------|--------|
-| U-6 | **Progress API shape** | Single `GET` resource vs step-specific reads; naming under `/api/v1/applicants/`. |
 | — | **Eligibility programme policy** | Attempt **limits**, **cooldowns**, **permitted correction** fields, and **final rejection** rules — programme-specific; **not** specified in this ADR. Implement when product/programme defines them. |
 
 ### 10.5 Assumptions (documentation)
@@ -553,7 +579,8 @@ Update `APPLY_STEPS` order to match §1.1; step indices must align with server `
 - Pre-login and post-login are **separate** authentication contexts (U-2).  
 - Apply journey uses **one** credential storage path under **Authentication**; exact HTTP route and request body for account+password submit **TBD** in implementation specs.  
 - **Existing** `auth/create-password/` + **`PASSWORD_SETUP`** may remain for **non-apply** scenarios that already have a User.  
-- **Failed eligibility** never creates a User (U-5); reassessment limits are **programme policy**, not assumed unlimited (§4.7, §10.4).
+- **Failed eligibility** never creates a User (U-5); reassessment limits are **programme policy**, not assumed unlimited (§4.7, §10.4).  
+- Post-login apply resume uses **`GET /api/v1/applicants/me/progress/`** (U-6, **proposed**); final response schema is **not** fixed by the ADR illustrative example (§7.2).
 
 ---
 
