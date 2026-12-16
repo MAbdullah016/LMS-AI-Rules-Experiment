@@ -21,7 +21,7 @@ Django Applicants eligibility HTTP is **out of scope** for these tasks (spec § 
 
 ## Tasks
 
-- [ ] ### A02-0 — api-client + mock-data: mock-first GET eligibility contract (eligible vs `application_status`, ineligible, auth errors)
+- [x] ### A02-0 — api-client + mock-data: mock-first GET eligibility contract (eligible vs `application_status`, ineligible, auth errors)
 R-A02-15 · ~ `shared/services/test/handlers/applicants.handlers.ts` (mock-data) ~ `shared/services/handlers/eligibilityHandler.ts` (api-client) · tests `shared/services/test/applicants-eligibility.test.ts` (mock-data), `shared/services/test/a02-eligibility-feature-check.test.ts` (mock-data)
 Try: With applicant JWT after registration, call `GET /api/v1/applicants/eligibility/`; repeat with `eligible: false` on store record and with staff/missing token. See: 200 bodies keep **`eligible`** and **`application_status`** as separate fields (pass may return `eligible: true` + `REGISTERED`); ineligible returns `NOT_ELIGIBLE` + reason/notified_via; 403/404 on wrong token kind or missing applicant. Contract: `EligibilityResponse` / `EligibilityResult` (spec § API contracts); path `GET /api/v1/applicants/eligibility/`. Do **not** add reassessment wire fields or Django views.
 
@@ -71,7 +71,45 @@ Try: Register then open Eligibility; probe load error + **Try again**; use store
 
 ## Feature check
 
-- A02-1: saved `apps/e2e/specs/student/A02-eligibility.spec.ts` (deferrals above)
+- A02-0: saved `shared/services/test/a02-eligibility-feature-check.test.ts` (QA-20–23; API task — no browser)
+- A02-1: saved `apps/e2e/specs/student/A02-eligibility.spec.ts` (deferrals above; not run)
+
+## Completed
+
+### A02-0 — done
+
+**Shipped:** Mock-first `GET /api/v1/applicants/eligibility/` contract locked by router tests; existing handler and `getEligibility()` unchanged. npm scripts `test:applicants-eligibility` and `test:a02-eligibility-feature-check-api`. Feature-check exam saved (QA-20–23).
+**Review focus:** Implementation work lives in `13981fd`; this commit records checkbox, feature-check, and verification only.
+**Human look:**
+- New types: none
+- New saved keys or fields: none (GET does not persist `ELIGIBLE`)
+- New public functions: none (tests only)
+**Patterns:** Dual suite — builder `applicants-eligibility.test.ts` + feature-check `a02-eligibility-feature-check.test.ts` (mirrors A-01).
+**Touch:** mock-data (`shared/services/test`), api-client (`eligibilityHandler.ts` verified, not modified in shipped work)
+
+Red run: not recorded (handler pre-existed; task added tests only).
+
+## Verification (A02-0)
+
+**Status:** PASS · **Blocking:** none · **Pending:** Django parity (`## Human verify` A02-0).
+
+**Notes:** Graded mock router + handler against spec § API contracts and A02-0 Try/See. Supplementary builder suite `applicants-eligibility.test.ts` (6/6) covers 404, no `ELIGIBLE` disk persist — not duplicated in feature-check exam per A01 pattern.
+
+### Suite
+
+| Gate | Result | Command |
+|------|--------|---------|
+| Feature-check exam | pass | `npm run test:a02-eligibility-feature-check-api` (4/4) |
+| Builder API suite | pass | `npm run test:applicants-eligibility` (6/6) |
+| E2E | n/a | API-only task |
+| Regression | none | — |
+
+**Test subset (A02-0):**
+
+| File | Command |
+|------|---------|
+| `shared/services/test/a02-eligibility-feature-check.test.ts` | `npm run test:a02-eligibility-feature-check-api` |
+| `shared/services/test/applicants-eligibility.test.ts` | `npm run test:applicants-eligibility` |
 
 ## Requirements traceability
 
@@ -90,7 +128,7 @@ Try: Register then open Eligibility; probe load error + **Try again**; use store
 | R-A02-11 | A02-1 | QA-29; activation deferred |
 | R-A02-12 | A02-1 | QA-26 |
 | R-A02-13 | A02-1 | QA-29 |
-| R-A02-15 | A02-0 | QA-20–23 |
+| R-A02-15 | A02-0 | QA-20–23 · saved exam + builder suite (6/6) |
 | R-A02-16 | A02-1 | code review + E2E (no password route from fail) |
 | R-A02-17 | A02-1 | QA-25 |
 
