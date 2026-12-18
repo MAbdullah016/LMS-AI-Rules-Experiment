@@ -54,9 +54,18 @@ class ApplicantView(APIView):
             applicant = use_case.get_applicant_by_user_id(user_id)
             return Response(ApplicantResponseSerializer(applicant).data)
 
+        status_filter = request.query_params.get("status")
+
+        def fetch_page(limit, offset):
+            return use_case.get_applicants_page(
+                limit,
+                offset,
+                application_status=status_filter,
+            )
+
         return paginated_list_response(
             request,
-            use_case.get_applicants_page,
+            fetch_page,
             ApplicantResponseSerializer,
         )
 

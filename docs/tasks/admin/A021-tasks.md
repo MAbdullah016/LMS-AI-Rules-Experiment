@@ -27,7 +27,7 @@ Try: Guest `POST /api/v1/applicants/` with demographics + **course_id** for a **
 R-A021-07, R-A021-08, R-A021-09, R-A021-11 · + `domain/application/usecases/approve_application.py` + `reject_application.py` (apps/backend) ~ `domain/application/usecases/boundaries/applicant_boundaries.py` + `views/applicant_approve.py` + `views/applicant_reject.py` ~ `urls.py` ~ `serializers/applicant.py` · tests `applicants/tests/unit/test_approve_application_usecase.py` (apps/backend), `applicants/tests/unit/test_reject_application_usecase.py` (apps/backend), `applicants/tests/unit/test_applicant_views.py` (apps/backend) · deps ← A021-0
 Try: Superuser `POST /api/v1/applicants/<id>/approve/` on **pending** row → **approved**; `POST …/reject/` with `{ "reason": "…" }` → **rejected** + **rejection_reason**; approve/reject on non-pending → rejected; non-superuser → forbidden. No user account created. See: status transitions only via use cases, not generic PUT. Contract: `ApplicantDetail` wire includes **application_status**; `RejectApplicationRequest`.
 
-- [ ] ### A021-2 — apps/backend + shared/types + shared/api: admin list **pending** filter, detail **course_id**, link-to-user use case, and admin maintain regression tests
+- [x] ### A021-2 — apps/backend + shared/types + shared/api: admin list **pending** filter, detail **course_id**, link-to-user use case, and admin maintain regression tests
 R-A021-10, R-A021-12, R-A021-13, R-A021-14, R-A021-15 · ~ `domain/application/usecases/get_applicant.py` ~ `domain/application/usecases/update_applicant.py` + `link_applicant_to_user.py` (apps/backend) ~ `views/applicant.py` ~ `serializers/applicant.py` · tests `applicants/tests/unit/test_get_applicant.py` (apps/backend), `applicants/tests/unit/test_update_applicant.py` (apps/backend), `applicants/tests/unit/test_link_applicant_to_user.py` (apps/backend), `applicants/tests/unit/test_create_applicant.py` (apps/backend), `applicants/tests/unit/test_applicant_views.py` (apps/backend) · deps ← A021-1
 Try: Superuser `GET /api/v1/applicants/?status=pending` returns only pending rows; `GET /api/v1/applicants/<id>/` includes **course_id**; **LinkApplicantToUserUseCase** sets **user_id** on **approved** applicant with null **user_id** and rejects wrong status; **CreateApplicantUseCase** / **UpdateApplicantUseCase** regressions; **PUT** cannot bypass approve/reject/link for status workflow. See: paginated filter and link rules in use case tests. Contract: `ApplicantDetail` with **course_id**; list pagination unchanged shape.
 
@@ -72,6 +72,23 @@ Try: Superuser `GET /api/v1/applicants/?status=pending` returns only pending row
 
 **Touch:** `apps/backend`
 
+### A021-2 — done
+
+**Shipped:** `GET /api/v1/applicants/?status=pending` filter; detail/list wire includes **course_id**; **LinkApplicantToUserUseCase**; **UpdateApplicantUseCase** blocks workflow **application_status** and **user_id** changes via PUT.
+
+**Review focus:** Shared `RejectApplicationRequest` TS still deferred to a later consumer gate; link use case has no HTTP route (auth caller only per spec).
+
+**Human look:**
+- **New types:** `LinkApplicantToUserUseCase`
+- **New saved keys or fields:** none
+- **New public functions:** `link_applicant_to_user`
+
+**Patterns:**
+- List filter normalized in **GetApplicantUseCase** (`pending` → `PENDING`)
+- Workflow mutations only via dedicated use cases, not PUT
+
+**Touch:** `apps/backend`
+
 ## Feature check
 
 - A021-0: saved `apps/backend/applicants/tests/unit/test_a021_0_feature_check.py`
@@ -95,14 +112,6 @@ Task commit: `673ca10`. **not reviewed** (single-package API diff).
 
 ### A021-0
 
-## Human verify
-
-- A021-0 — Without `?course_id=` on `/apply/register`, submit should block with a clear message and must not POST; the agent only typechecked the component: `apps/student-portal/src/app/features/apply/register/register.component.ts`
-
-## Scenarios
-
-### A021-0
-
 Task commit: `502f44e`. **not reviewed** (fresh-agent scenario audit skipped — single-package API diff).
 
 | # | Area | Scenario | Expected | Because | Auto | Run as |
@@ -119,6 +128,10 @@ Task commit: `502f44e`. **not reviewed** (fresh-agent scenario audit skipped —
 | QA-10 | `applicants/domain/` | Given domain `.py` tree; Do static import scan | No `django` imports | R-A021-18 | unit | api |
 
 **Completeness ledger (needs no QA):** migration `0005`, entity/repos/model/serializers/ops interfaces — wiring covered by QA-01–04; `shared/*` TS + `register-applicant.schema.spec.ts` — compile + `tsx` test at feature-check gate; `docs/context-registry/*` — docs only; `__pycache__` — dev-only.
+
+## Human verify
+
+- A021-0 — Without `?course_id=` on `/apply/register`, submit should block with a clear message and must not POST; the agent only typechecked the component: `apps/student-portal/src/app/features/apply/register/register.component.ts`
 
 ## E2E deferrals
 

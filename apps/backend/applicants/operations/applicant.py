@@ -44,8 +44,10 @@ class ApplicantOperations:
         return ApplicantModel.objects.get(mobile=mobile.strip())
 
     @staticmethod
-    def list_applicants_paginated(limit, offset):
+    def list_applicants_paginated(limit, offset, application_status=None):
         queryset = ApplicantModel.objects.order_by("-created_at", "id")
+        if application_status is not None:
+            queryset = queryset.filter(application_status=application_status)
         total = queryset.count()
         models = queryset[offset:offset + limit]
         return list(models), total

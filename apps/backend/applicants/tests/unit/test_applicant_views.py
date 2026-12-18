@@ -256,3 +256,68 @@ class ApplicantReviewViewTests(TestCase):
             self.pending.id,
         )
         self.assertEqual(stored.application_status, "PENDING")
+
+
+class ApplicantAdminListDetailViewTests(TestCase):
+
+    def setUp(self):
+        ConfigurationRepository.reset_memory_repositories()
+        self.client = APIClient()
+        repo = ConfigurationRepository.applicant_repository()
+        self.pending = repo.create(
+            ApplicantEntity(
+                id=None,
+                user_id=None,
+                name="List Pending",
+                email="list-pending@studio.com",
+                mobile="",
+                cnic="3520210606060",
+                province="punjab",
+                gender="male",
+                is_person_with_disability=False,
+                segment="student",
+                heard_about="social",
+                application_status="PENDING",
+                course_id=99,
+            ),
+        )
+        repo.create(
+            ApplicantEntity(
+                id=None,
+                user_id=None,
+                name="List Approved",
+                email="list-approved@studio.com",
+                mobile="",
+                cnic="3520210707070",
+                province="punjab",
+                gender="male",
+                is_person_with_disability=False,
+                segment="student",
+                heard_about="social",
+                application_status="APPROVED",
+                course_id=99,
+            ),
+        )
+        self.admin = User.objects.create_superuser(
+            email="list-admin@test.com",
+            name="List Admin",
+            phone="+923005555555",
+            password="test-pass-123",
+        )
+
+    def test_list_status_pending_filter(self):
+        self.client.force_authenticate(user=self.admin)
+
+        response = self.client.get("/api/v1/applicants/?status=pending")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["count"], 1)
+        self.assertEqual(response.data["results"][0]["application_status"], "PENDING")
+
+    def test_detail_includes_course_id(self):
+        self.client.force_authenticate(user=self.admin)
+
+        response = self.client.get(f"/api/v1/applicants/{self.pending.id}/")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["course_id"], 99)

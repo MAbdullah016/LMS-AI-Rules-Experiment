@@ -85,9 +85,17 @@ class DjangoApplicantRepository:
         self,
         limit: int,
         offset: int,
+        application_status: Optional[str] = None,
     ) -> PaginatedEntityPage[ApplicantEntity]:
+        def fetch_page(page_limit, page_offset):
+            return ApplicantOperations.list_applicants_paginated(
+                page_limit,
+                page_offset,
+                application_status=application_status,
+            )
+
         return PaginatedRepository.execute(
-            fetch_page=ApplicantOperations.list_applicants_paginated,
+            fetch_page=fetch_page,
             to_entity=_to_entity,
             limit=limit,
             offset=offset,

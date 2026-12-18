@@ -99,8 +99,15 @@ class InMemoryApplicantRepository:
         self,
         limit: int,
         offset: int,
+        application_status: Optional[str] = None,
     ) -> PaginatedEntityPage[ApplicantEntity]:
         ordered = self._ordered_applicants()
+        if application_status is not None:
+            ordered = [
+                row
+                for row in ordered
+                if row.application_status == application_status
+            ]
         total = len(ordered)
         page = ordered[offset:offset + limit]
 

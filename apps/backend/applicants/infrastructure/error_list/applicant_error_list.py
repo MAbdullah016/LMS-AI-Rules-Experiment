@@ -36,3 +36,16 @@ class ApplicantErrorList:
     APPLICATION_NOT_PENDING = (
         "Only pending applications can be approved or rejected."
     )
+    APPLICATION_NOT_APPROVED = (
+        "Only approved applications can be linked to a user account."
+    )
+    APPLICANT_ALREADY_LINKED = (
+        "This applicant is already linked to a user account."
+    )
+    INVALID_APPLICATION_STATUS_FILTER = "Application status filter is not supported."
+    APPLICATION_STATUS_UPDATE_FORBIDDEN = (
+        "Application status cannot be changed with a full update."
+    )
+    USER_LINK_UPDATE_FORBIDDEN = (
+        "Linking to a user must use the dedicated link workflow."
+    )

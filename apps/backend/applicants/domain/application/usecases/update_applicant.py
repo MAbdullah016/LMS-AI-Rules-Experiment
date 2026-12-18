@@ -33,6 +33,22 @@ class UpdateApplicantUseCase:
         if applicant_being_updated is None:
             ValidationError.raise_error(ApplicantErrorList.APPLICANT_NOT_FOUND)
 
+        incoming_status = applicant_data.application_status
+        if (
+            incoming_status is not None
+            and incoming_status != applicant_being_updated.application_status
+        ):
+            ValidationError.raise_error(
+                ApplicantErrorList.APPLICATION_STATUS_UPDATE_FORBIDDEN,
+            )
+
+        incoming_user_id = applicant_data.user_id
+        stored_user_id = applicant_being_updated.user_id
+        if incoming_user_id != stored_user_id:
+            ValidationError.raise_error(
+                ApplicantErrorList.USER_LINK_UPDATE_FORBIDDEN,
+            )
+
         user = GetUserUseCase(self.user_repository).get_user(
             applicant_data.user_id,
         )
@@ -55,10 +71,9 @@ class UpdateApplicantUseCase:
             is_person_with_disability=applicant_data.is_person_with_disability,
             segment=applicant_data.segment,
             heard_about=applicant_data.heard_about,
-            application_status=(
-                applicant_data.application_status
-                or applicant_being_updated.application_status
-            ),
+            application_status=applicant_being_updated.application_status,
+            course_id=applicant_being_updated.course_id,
+            rejection_reason=applicant_being_updated.rejection_reason,
         )
 
         entity = ApplicantBoundaries.input_boundary(enriched)

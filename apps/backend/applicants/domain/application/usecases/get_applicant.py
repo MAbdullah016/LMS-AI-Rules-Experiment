@@ -50,14 +50,43 @@ class GetApplicantUseCase:
         result = ApplicantBoundaries.output_boundary(applicant)
         return result   
 
+    @staticmethod
+    def _normalize_status_filter(raw: Optional[str]) -> Optional[str]:
+        if raw is None or str(raw).strip() == "":
+            return None
+
+        normalized = str(raw).strip().lower()
+        mapping = {
+            "pending": "PENDING",
+            "approved": "APPROVED",
+            "rejected": "REJECTED",
+        }
+
+        if normalized not in mapping:
+            ValidationError.raise_error(
+                ApplicantErrorList.INVALID_APPLICATION_STATUS_FILTER,
+            )
+
+        return mapping[normalized]
+
     def get_applicants_page(
         self,
         limit: int,
         offset: int,
+        application_status: Optional[str] = None,
     ) -> PaginatedResult[ApplicantDataInterface]:
 
+        status_filter = self._normalize_status_filter(application_status)
+
+        def fetch_page(**kwargs):
+            return self.applicant_repository.get_paginated_applicants(
+                limit=kwargs["limit"],
+                offset=kwargs["offset"],
+                application_status=status_filter,
+            )
+
         return PaginatedQuery.paginated_query(
-            fetch_page=self.applicant_repository.get_paginated_applicants,
+            fetch_page=fetch_page,
             limit=limit,
             offset=offset,
             output_boundary=ApplicantBoundaries.output_list_boundary,
