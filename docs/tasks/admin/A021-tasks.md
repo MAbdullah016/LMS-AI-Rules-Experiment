@@ -75,6 +75,25 @@ Try: Superuser `GET /api/v1/applicants/?status=pending` returns only pending row
 ## Feature check
 
 - A021-0: saved `apps/backend/applicants/tests/unit/test_a021_0_feature_check.py`
+- A021-1: saved `apps/backend/applicants/tests/unit/test_a021_1_feature_check.py`
+
+## Scenarios
+
+### A021-1
+
+Task commit: `673ca10`. **not reviewed** (single-package API diff).
+
+| # | Area | Scenario | Expected | Because | Auto | Run as |
+|---|------|----------|----------|---------|------|--------|
+| QA-01 | `POST …/approve/` | Given superuser + **PENDING** row; Do POST approve | 200; **APPROVED**; no new **User** | R-A021-07 | unit | api |
+| QA-02 | `POST …/reject/` | Given superuser + **PENDING**; Do POST with `reason` | 200; **REJECTED**; `rejection_reason` set | R-A021-08 | unit | api |
+| QA-03 | `POST …/approve/` | Given **APPROVED** row; Do POST approve | 400 | R-A021-09 | unit | api |
+| QA-04 | `POST …/reject/` | Given non-**PENDING**; Do POST reject | 400 | R-A021-09 | unit | api |
+| QA-05 | Admin routes | Given non-superuser; Do approve and reject | 401/403; row still **PENDING** | R-A021-11 | unit | api |
+
+**Completeness ledger (needs no QA):** error list strings; url wiring; approve/reject use case modules covered by QA flow.
+
+### A021-0
 
 ## Human verify
 
