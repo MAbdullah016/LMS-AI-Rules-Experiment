@@ -93,6 +93,7 @@ Try: Superuser `GET /api/v1/applicants/?status=pending` returns only pending row
 
 - A021-0: saved `apps/backend/applicants/tests/unit/test_a021_0_feature_check.py`
 - A021-1: saved `apps/backend/applicants/tests/unit/test_a021_1_feature_check.py`
+- A021-2: saved `apps/backend/applicants/tests/unit/test_a021_2_feature_check.py`
 
 ## Scenarios
 
