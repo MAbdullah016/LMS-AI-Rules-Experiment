@@ -1,14 +1,8 @@
 from typing import Optional
 
-from applicants.domain.application.interfaces.applicant_data import (
-    ApplicantDataInterface,
-)
-from applicants.domain.application.usecases.boundaries.applicant_boundaries import (
-    ApplicantBoundaries,
-)
-from applicants.infrastructure.error_list.applicant_error_list import (
-    ApplicantErrorList,
-)
+from applicants.domain.application.interfaces.applicant_data import ApplicantDataInterface
+from applicants.domain.application.usecases.boundaries.applicant_boundaries import ApplicantBoundaries
+from applicants.infrastructure.error_list.applicant_error_list import ApplicantErrorList
 from common.exceptions.validation_error import ValidationError
 from common.pagination.pagination import PaginatedQuery, PaginatedResult
 

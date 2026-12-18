@@ -2,9 +2,7 @@ import re
 from typing import Optional
 
 from common.exceptions.validation_error import ValidationError
-from applicants.infrastructure.error_list.applicant_error_list import (
-    ApplicantErrorList,
-)
+from applicants.infrastructure.error_list.applicant_error_list import ApplicantErrorList
 
 ALLOWED_PROVINCES = frozenset({
     "punjab",

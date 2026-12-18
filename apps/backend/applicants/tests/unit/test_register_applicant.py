@@ -1,15 +1,9 @@
 import unittest
 
 from repo_configuration.config import ConfigurationRepository
-from applicants.domain.application.interfaces.register_applicant_data import (
-    RegisterApplicantDataInterface,
-)
-from applicants.domain.application.usecases.register_applicant import (
-    RegisterApplicantUseCase,
-)
-from applicants.infrastructure.exceptions.applicant_conflict_error import (
-    ApplicantConflictError,
-)
+from applicants.domain.application.interfaces.register_applicant_data import RegisterApplicantDataInterface
+from applicants.domain.application.usecases.register_applicant import RegisterApplicantUseCase
+from applicants.infrastructure.exceptions.applicant_conflict_error import ApplicantConflictError
 from common.exceptions.validation_error import ValidationError
 from courses.domain.entities.course import CourseEntity
 

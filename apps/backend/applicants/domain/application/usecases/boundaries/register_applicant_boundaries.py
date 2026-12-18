@@ -1,11 +1,5 @@
-from applicants.domain.application.interfaces.register_applicant_data import (
-    RegisterApplicantDataInterface,
-    RegisterApplicantResultDataInterface,
-)
-from applicants.domain.entities.applicant import (
-    ApplicantEntity,
-    disability_wire_value_to_bool,
-)
+from applicants.domain.application.interfaces.register_applicant_data import RegisterApplicantDataInterface, RegisterApplicantResultDataInterface
+from applicants.domain.entities.applicant import ApplicantEntity, disability_wire_value_to_bool
 
 
 class RegisterApplicantBoundaries:

@@ -2,32 +2,15 @@ from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from applicants.domain.application.interfaces.applicant_data import (
-    ApplicantDataInterface,
-)
-from applicants.domain.application.interfaces.register_applicant_data import (
-    RegisterApplicantDataInterface,
-)
-from applicants.domain.application.usecases.create_applicant import (
-    CreateApplicantUseCase,
-)
+from applicants.domain.application.interfaces.applicant_data import ApplicantDataInterface
+from applicants.domain.application.interfaces.register_applicant_data import RegisterApplicantDataInterface
+from applicants.domain.application.usecases.create_applicant import CreateApplicantUseCase
 from applicants.domain.application.usecases.get_applicant import GetApplicantUseCase
-from applicants.domain.application.usecases.register_applicant import (
-    RegisterApplicantUseCase,
-)
-from applicants.domain.application.usecases.update_applicant import (
-    UpdateApplicantUseCase,
-)
+from applicants.domain.application.usecases.register_applicant import RegisterApplicantUseCase
+from applicants.domain.application.usecases.update_applicant import UpdateApplicantUseCase
 from applicants.infrastructure.auth.applicant_tokens import issue_applicant_token_pair
-from applicants.serializers.applicant import (
-    ApplicantResponseSerializer,
-    RegisterApplicantResponseSerializer,
-)
-from common.manager_permission.permissions import (
-    AllowAny,
-    IsAuthenticated,
-    IsSuperUser,
-)
+from applicants.serializers.applicant import ApplicantResponseSerializer, RegisterApplicantResponseSerializer
+from common.manager_permission.permissions import AllowAny, IsAuthenticated, IsSuperUser
 from common.pagination.pagination_response import paginated_list_response
 from repo_configuration.config import ConfigurationRepository
 
@@ -159,4 +142,4 @@ class ApplicantView(APIView):
         ).update_applicant(applicant_data)
 
         return Response(ApplicantResponseSerializer(result).data)
-
+

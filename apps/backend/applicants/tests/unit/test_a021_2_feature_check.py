@@ -9,9 +9,7 @@ from django.test import TestCase
 from rest_framework import status
 from rest_framework.test import APIClient
 
-from applicants.domain.application.usecases.link_applicant_to_user import (
-    LinkApplicantToUserUseCase,
-)
+from applicants.domain.application.usecases.link_applicant_to_user import LinkApplicantToUserUseCase
 from applicants.domain.entities.applicant import ApplicantEntity
 from repo_configuration.config import ConfigurationRepository
 from users.domain.application.interfaces.user_data import UserDataInterface

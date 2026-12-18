@@ -10,7 +10,7 @@
 | Unit (Django) | use cases, views | `manage.py test` |
 | Typecheck / build | Angular app compile | `ng build` per `typecheck` |
 | Feature check | After `/run-task` for UI tasks | Saved **screen script** under `e2e_dir` (Playwright) — see below |
-| E2E suite | Phase 6 | `e2e_test` — **blocked until `apps/e2e` exists** |
+| E2E suite | Phase 6 | `e2e_test` — Playwright under `apps/e2e` (Stack config `e2e_test` + `e2e_dir`) |
 
 ### Angular unit tests
 
@@ -27,7 +27,8 @@ When Playwright is wired, save under `apps/e2e/tests/{app}/screens/{screen-id}.s
 
 ### E2E deferral
 
-- **`apps/e2e`** — Playwright config at `apps/e2e/playwright.config.ts`; `npx playwright install chromium` once per machine.
+- **`apps/e2e`** — Playwright config at `apps/e2e/playwright.config.ts`.
+- **Browsers (once per machine)** — Before `/run-e2e` or local Playwright, run `npx playwright install` or `npx playwright install chromium` if tests fail with “Executable doesn't exist”.
 - Restart **`npm run mock-api`** after pulling handler changes on port 3000 (stale process returns `NOT_FOUND` for new routes).
 - Feature-check `scenario_test` starts mock + `ng serve` when ports are free; reuse existing servers when already listening.
 

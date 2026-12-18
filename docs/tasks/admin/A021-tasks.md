@@ -200,10 +200,7 @@ Spec **Legacy behaviour** and **Checked** lines still describe pre-A021 defaults
 
 ## Registry updates
 
-**Waiting** — accept in chat to write:
-
-1. **`docs/context-registry/testing.md`** — Under E2E deferral, note `npx playwright install chromium` (or `playwright install`) once per dev machine before `/run-e2e`.
-2. **`docs/context-registry/testing.md`** — Mark E2E layer row as unblocked now that `apps/e2e/playwright.config.ts` exists (remove “blocked until apps/e2e exists”).
+**Applied (A-021 Phase 6):** `docs/context-registry/testing.md` — E2E suite layer unblocked; Playwright browser install note under **E2E deferral**.
 
 ## E2E done
 

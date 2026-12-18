@@ -21,6 +21,7 @@ Canonical specs: `docs/screens/{screen-id}.md` (after Phase 1). Drafts: `docs/sc
 | 3 | A-011-courses-admin-api | Admin mutations on same `courses` module; after public read foundation |
 | 4 | C-012-student-catalog-ui | Guest catalog routes consume published API |
 | 5 | A-012-admin-catalog-ui | Admin portal after admin API |
+| 6 | A-021-applicant-application-api | Guest **PENDING** apply + admin approve/reject; after **C-012** |
 
 ## Inventory
 
@@ -33,3 +34,4 @@ Canonical specs: `docs/screens/{screen-id}.md` (after Phase 1). Drafts: `docs/sc
 | A-01-manage-courses | admin-portal | TBD | split-parent | `docs/screens/admin/A-01-manage-courses.md` (pieces: A-011, A-012) |
 | A-011-courses-admin-api | backend `courses` | N/A | shipped | `docs/screens/admin/A-011-courses-admin-api.md` |
 | A-012-admin-catalog-ui | admin-portal | TBD | requirements | `docs/screens/admin/A-012-admin-catalog-ui.md` |
+| A-021-applicant-application-api | backend `applicants` | N/A | decomposed | `docs/screens/admin/A-021-applicant-application-api.md` |

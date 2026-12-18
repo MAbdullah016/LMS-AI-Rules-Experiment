@@ -1,6 +1,4 @@
-from applicants.domain.application.interfaces.applicant_data import (
-    ApplicantDataInterface,
-)
+from applicants.domain.application.interfaces.applicant_data import ApplicantDataInterface
 from applicants.domain.entities.applicant import ApplicantEntity
 
 

@@ -1,9 +1,7 @@
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from applicants.domain.application.usecases.approve_application import (
-    ApproveApplicationUseCase,
-)
+from applicants.domain.application.usecases.approve_application import ApproveApplicationUseCase
 from applicants.serializers.applicant import ApplicantResponseSerializer
 from common.manager_permission.permissions import IsAuthenticated, IsSuperUser
 from repo_configuration.config import ConfigurationRepository

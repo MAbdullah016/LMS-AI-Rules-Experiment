@@ -3,13 +3,9 @@ import unittest
 
 os.environ.setdefault("REPOSITORY_BACKEND", "MEMORY")
 
-from applicants.domain.application.usecases.reject_application import (
-    RejectApplicationUseCase,
-)
+from applicants.domain.application.usecases.reject_application import RejectApplicationUseCase
 from applicants.domain.entities.applicant import ApplicantEntity
-from applicants.infrastructure.error_list.applicant_error_list import (
-    ApplicantErrorList,
-)
+from applicants.infrastructure.error_list.applicant_error_list import ApplicantErrorList
 from common.exceptions.validation_error import ValidationError
 from repo_configuration.config import ConfigurationRepository
 

@@ -1,16 +1,7 @@
-from applicants.domain.application.interfaces.register_applicant_data import (
-    RegisterApplicantDataInterface,
-    RegisterApplicantResultDataInterface,
-)
-from applicants.domain.application.usecases.boundaries.register_applicant_boundaries import (
-    RegisterApplicantBoundaries,
-)
-from applicants.infrastructure.error_list.applicant_error_list import (
-    ApplicantErrorList,
-)
-from applicants.infrastructure.exceptions.applicant_conflict_error import (
-    ApplicantConflictError,
-)
+from applicants.domain.application.interfaces.register_applicant_data import RegisterApplicantDataInterface, RegisterApplicantResultDataInterface
+from applicants.domain.application.usecases.boundaries.register_applicant_boundaries import RegisterApplicantBoundaries
+from applicants.infrastructure.error_list.applicant_error_list import ApplicantErrorList
+from applicants.infrastructure.exceptions.applicant_conflict_error import ApplicantConflictError
 from common.exceptions.validation_error import ValidationError
 from courses.domain.application.usecases.get_course import GetCourseUseCase
 

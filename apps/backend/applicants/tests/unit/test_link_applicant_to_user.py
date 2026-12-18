@@ -3,9 +3,7 @@ import unittest
 
 os.environ.setdefault("REPOSITORY_BACKEND", "MEMORY")
 
-from applicants.domain.application.usecases.link_applicant_to_user import (
-    LinkApplicantToUserUseCase,
-)
+from applicants.domain.application.usecases.link_applicant_to_user import LinkApplicantToUserUseCase
 from applicants.domain.entities.applicant import ApplicantEntity
 from applicants.infrastructure.error_list.applicant_error_list import ApplicantErrorList
 from common.exceptions.validation_error import ValidationError
