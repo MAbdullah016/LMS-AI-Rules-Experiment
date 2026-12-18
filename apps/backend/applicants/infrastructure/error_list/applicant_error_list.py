@@ -32,3 +32,7 @@ class ApplicantErrorList:
     COURSE_ID_REQUIRED = "Course id is required."
     INVALID_COURSE_ID = "Course id is invalid."
     INVALID_REJECTION_REASON = "Rejection reason is invalid."
+    REJECTION_REASON_REQUIRED = "Rejection reason is required."
+    APPLICATION_NOT_PENDING = (
+        "Only pending applications can be approved or rejected."
+    )

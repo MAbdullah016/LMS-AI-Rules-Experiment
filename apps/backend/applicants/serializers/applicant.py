@@ -15,6 +15,7 @@ class ApplicantResponseSerializer(serializers.Serializer):
     heard_about = serializers.CharField()
     application_status = serializers.CharField()
     course_id = serializers.IntegerField(allow_null=True)
+    rejection_reason = serializers.CharField(allow_null=True, required=False)
 
 
 class RegisterApplicantResponseSerializer(serializers.Serializer):

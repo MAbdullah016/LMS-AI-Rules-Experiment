@@ -23,7 +23,7 @@ flowchart LR
 R-A021-01, R-A021-02, R-A021-03, R-A021-04, R-A021-05, R-A021-06, R-A021-16, R-A021-17, R-A021-18, R-A021-19 · ~ `types/applicant/applicant.types.ts` (shared/types) ~ `api/request-models/register-applicant.request.ts` (shared/api) ~ `validation/schemas/register-applicant.schema.ts` (shared/validation) ~ `applicants/models/applicant.py` + migration (apps/backend) ~ `domain/entities/applicant.py` ~ `domain/application/usecases/register_applicant.py` ~ `domain/application/usecases/boundaries/register_applicant_boundaries.py` ~ `domain/application/interfaces/register_applicant_data.py` ~ `infrastructure/repository/memory/applicant.py` ~ `infrastructure/repository/djangodb/applicant.py` ~ `operations/applicant.py` ~ `views/applicant.py` ~ `serializers/applicant.py` ~ `infrastructure/error_list/applicant_error_list.py` · tests `applicants/tests/unit/test_applicant_entity.py` (apps/backend), `applicants/tests/unit/test_register_applicant.py` (apps/backend), `applicants/tests/unit/test_applicant_views.py` (apps/backend) · deps ← C011-0
 Try: Guest `POST /api/v1/applicants/` with demographics + **course_id** for a **published** course → 201, **application_status** **pending**, **course_id** stored; missing **course_id** or unpublished/draft **course_id** → rejected; duplicate CNIC/email/mobile → conflict; response may include interim applicant JWT pair; no `users` row created. Superuser register path unchanged when `user_id` present. See: memory-backed unit tests green; domain package has no Django/DRF imports. Contract: `RegisterApplicantRequest` (+ **course_id**), `RegisterApplicantResponse` / `ApplicationStatus` includes **pending**; `GetCourseUseCase.get_published_course_by_id` used from register use case.
 
-- [ ] ### A021-1 — apps/backend: approve and reject **pending** applications (dedicated use cases and HTTP routes)
+- [x] ### A021-1 — apps/backend: approve and reject **pending** applications (dedicated use cases and HTTP routes)
 R-A021-07, R-A021-08, R-A021-09, R-A021-11 · + `domain/application/usecases/approve_application.py` + `reject_application.py` (apps/backend) ~ `domain/application/usecases/boundaries/applicant_boundaries.py` + `views/applicant_approve.py` + `views/applicant_reject.py` ~ `urls.py` ~ `serializers/applicant.py` · tests `applicants/tests/unit/test_approve_application_usecase.py` (apps/backend), `applicants/tests/unit/test_reject_application_usecase.py` (apps/backend), `applicants/tests/unit/test_applicant_views.py` (apps/backend) · deps ← A021-0
 Try: Superuser `POST /api/v1/applicants/<id>/approve/` on **pending** row → **approved**; `POST …/reject/` with `{ "reason": "…" }` → **rejected** + **rejection_reason**; approve/reject on non-pending → rejected; non-superuser → forbidden. No user account created. See: status transitions only via use cases, not generic PUT. Contract: `ApplicantDetail` wire includes **application_status**; `RejectApplicationRequest`.
 
@@ -54,6 +54,23 @@ Try: Superuser `GET /api/v1/applicants/?status=pending` returns only pending row
 - Catalog **apply** passes `course_id` query param into register submit payload
 
 **Touch:** `shared/types`, `shared/api`, `shared/validation`, `shared/services`, `apps/backend`, `apps/student-portal` (register wire-only)
+
+### A021-1 — done
+
+**Shipped:** **ApproveApplicationUseCase** / **RejectApplicationUseCase** (pending-only → **APPROVED** / **REJECTED** + **rejection_reason**); **POST** `/api/v1/applicants/<id>/approve/` and `…/reject/` with **IsSuperUser**; **ApplicantResponseSerializer** includes **rejection_reason**.
+
+**Review focus:** HTTP layer does not assert blank reject `reason` (covered in use case test); `urls.py` formatting cosmetic.
+
+**Human look:**
+- **New types:** `ApproveApplicationUseCase`, `RejectApplicationUseCase`, `ApproveApplicantView`, `RejectApplicantView`
+- **New saved keys or fields:** none
+- **New public functions:** `approve_application`, `reject_application`
+
+**Patterns:**
+- Workflow status changes only through dedicated use cases + POST subroutes (mirror catalog archive)
+- **PENDING** guard shared error **APPLICATION_NOT_PENDING**
+
+**Touch:** `apps/backend`
 
 ## Feature check
 
