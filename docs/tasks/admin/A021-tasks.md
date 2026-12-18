@@ -134,6 +134,82 @@ Task commit: `502f44e`. **not reviewed** (fresh-agent scenario audit skipped —
 
 - A021-0 — Without `?course_id=` on `/apply/register`, submit should block with a clear message and must not POST; the agent only typechecked the component: `apps/student-portal/src/app/features/apply/register/register.component.ts`
 
+## Verification
+
+Status: PASS  
+Blocking: `none`  
+Pending: A021-0 register without `?course_id=` (see **Human verify**)  
+Notes: Last feature-check commit `9b5023b`; merge-base `ai-rules-implementation` (`7ee3a50`). Playwright browsers installed during this run (`npx playwright install chromium`).
+
+### Suite gates
+
+| Gate | Command | Result |
+|------|---------|--------|
+| Feature-diff subset (backend) | `cd apps/backend` then `$env:REPOSITORY_BACKEND="MEMORY"; python manage.py test applicants.tests.unit.test_a021_0_feature_check applicants.tests.unit.test_a021_1_feature_check applicants.tests.unit.test_a021_2_feature_check applicants.tests.unit.test_applicant_entity applicants.tests.unit.test_register_applicant applicants.tests.unit.test_applicant_views applicants.tests.unit.test_approve_application_usecase applicants.tests.unit.test_reject_application_usecase applicants.tests.unit.test_get_applicant applicants.tests.unit.test_update_applicant applicants.tests.unit.test_link_applicant_to_user applicants.tests.unit.test_create_applicant applicants.tests.unit.test_applicants_domain_imports` | 59 passed |
+| Typecheck (register wire) | `npx ng build student-portal` | passed |
+| E2E suite (regression) | `npx playwright test --config apps/e2e/playwright.config.ts --project=student-portal` | 12 passed |
+| Regression gate | `none` — no registry regression gate; shared `ApplicationStatus` extended but no enrollment fixture spine change | n/a |
+
+**Subset ran:** all three `test_a021_*_feature_check.py` plus task meta unit modules listed above.  
+**Not run:** full `python manage.py test` tree; `courses.tests.unit`; Django DB-backed runs without `MEMORY`; dedicated Playwright spec for A-021 (API-only gate — no UI project in metadata).
+
+### E2E deferrals
+
+| Deferral | Maps to | Result |
+|----------|---------|--------|
+| Guest POST register + published `course_id` → pending | `test_a021_0_feature_check.py` QA-01 | passed |
+| Guest missing / bad `course_id` | QA-02–04 | passed |
+| Guest duplicate CNIC/email/mobile | QA-05–07 | passed |
+| Superuser approve pending | `test_a021_1_feature_check.py` QA-01 | passed |
+| Superuser reject + reason | QA-02 | passed |
+| Approve/reject non-pending | QA-03–04 | passed |
+| Non-superuser admin routes | QA-05 | passed |
+| `GET ?status=pending` | `test_a021_2_feature_check.py` QA-01 | passed |
+| Link approved applicant (use case) | QA-03; `test_link_applicant_to_user.py` | passed |
+
+### Acceptance coverage
+
+| Task | Try/See bullet | Check |
+|------|----------------|-------|
+| A021-0 | Guest register + course + pending + JWT | `test_a021_0` + `test_register_applicant` + views |
+| A021-0 | Superuser `user_id` path | QA-08 feature check |
+| A021-0 | Domain Django-free | QA-10 |
+| A021-1 | Approve/reject/forbidden | `test_a021_1` + use case tests |
+| A021-2 | Pending filter, detail `course_id`, link, PUT guards | `test_a021_2` + `test_get_applicant` + `test_update_applicant` + views |
+| A021-2 | CreateApplicant regression | `test_create_applicant.py` (in subset) |
+
+### Requirements traceability
+
+All **R-A021-01** through **R-A021-19** in scope map to applicants use cases/views + feature-check QA rows (see **Scenarios**). **R-A021-14** link: `link_applicant_to_user.py` + unit tests (no HTTP route by design). Out of scope: wizard retirement (**R-A021** legacy row 7).
+
+### Legacy parity
+
+| Legacy row | Coverage |
+|------------|----------|
+| 1 Guest register + JWT | R-A021-17; QA-01 |
+| 2 ELIGIBLE default / no course | Intentionally replaced — R-A021-01–03 |
+| 3 Superuser create with `user_id` | QA-08 |
+| 4 Admin list/detail/PUT | Extended with filter + PUT guards — R-A021-10–13 |
+| 5 No approve/reject routes | Added — R-A021-07–09 |
+| 6 Duplicate register | QA-05–07 |
+| 7 Wizard statuses retained | Entity enum unchanged |
+
+### Contract drift
+
+Spec **Legacy behaviour** and **Checked** lines still describe pre-A021 defaults (`ELIGIBLE`, no approve routes). Reconcile when `docs/screens/admin/A-021-applicant-application-api.md` is committed — implementation matches **Requirements**, not the historical **Checked** snapshot.
+
+## Registry updates
+
+**Waiting** — accept in chat to write:
+
+1. **`docs/context-registry/testing.md`** — Under E2E deferral, note `npx playwright install chromium` (or `playwright install`) once per dev machine before `/run-e2e`.
+2. **`docs/context-registry/testing.md`** — Mark E2E layer row as unblocked now that `apps/e2e/playwright.config.ts` exists (remove “blocked until apps/e2e exists”).
+
+## E2E done
+
+**E2E:** pass — `npx playwright test --config apps/e2e/playwright.config.ts --project=student-portal` (12/12; A-021 API deferrals via applicants unit exams)  
+**Regression gate:** none
+
 ## E2E deferrals
 
 - Guest POST register with published **course_id** → **pending** application stored
