@@ -3,10 +3,8 @@ from rest_framework.response import Response
 from rest_framework.views import exception_handler
 
 from activity.activity_manager.activity_helper import ActivityHelper
-from applicants.infrastructure.exceptions.applicant_conflict_error import (
-    ApplicantConflictError,
-)
 from common.exceptions.base_exception import ApplicationException
+from common.exceptions.conflict_error import ConflictError
 from common.exceptions.validation_error import ValidationError
 
 
@@ -19,7 +17,7 @@ def custom_exception_handler(exc, context):
             error=exc.message,
         )
 
-    if isinstance(exc, ApplicantConflictError):
+    if isinstance(exc, ConflictError):
         return Response(
             {"code": exc.code, "message": exc.message},
             status=status.HTTP_409_CONFLICT,

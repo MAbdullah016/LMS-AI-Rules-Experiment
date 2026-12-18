@@ -262,7 +262,7 @@ Django **ApplicantResponseSerializer** mirrors **ApplicantDetail**; guest regist
 
 ### Errors
 
-Conflict on duplicate CNIC/email/mobile (R-A021-05); validation on missing **course_id** or unpublished course (R-A021-02–03); not pending on approve/reject (R-A021-09); administrator permission (R-A021-11). Reuse existing backend **ValidationError** / **ApplicantConflictError** envelopes.
+Conflict on duplicate CNIC/email/mobile (R-A021-05); validation on missing **course_id** or unpublished course (R-A021-02–03); not pending on approve/reject (R-A021-09); administrator permission (R-A021-11). Reuse existing backend **ValidationError** / **ConflictError** envelopes.
 
 ### Provider HTTP
 

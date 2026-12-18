@@ -3,7 +3,7 @@ from typing import NoReturn
 from common.exceptions.base_exception import ApplicationException
 
 
-class ApplicantConflictError(ApplicationException):
+class ConflictError(ApplicationException):
 
     def __init__(self, code: str, message: str):
         self.code = code

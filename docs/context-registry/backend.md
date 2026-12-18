@@ -8,6 +8,7 @@
 - **DB:** SQLite default (`db.sqlite3` in backend tree).
 - **Tests:** `python manage.py test` from `apps/backend`; prefer going through `ConfigurationRepository` per module docs.
 - Do not run Django settings in sandbox-only stubs marked not executed — follow module README / architecture notes.
+- **HTTP errors:** Raise `common.exceptions.validation_error.ValidationError` (400 `message`) or `common.exceptions.conflict_error.ConflictError` (`code` + `message`, 409). Module `infrastructure/error_list/*` holds message strings only; `common.exceptions.exception_handler` maps exceptions — do not add module-specific exception types wired from `common`.
 
 ## In code
 

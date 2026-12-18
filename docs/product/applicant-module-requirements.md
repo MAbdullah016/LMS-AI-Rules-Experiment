@@ -60,7 +60,7 @@
 | Kind | Where | What belongs |
 |------|--------|----------------|
 | **Base / structural validation** | **`ApplicantEntity` setters only** | Types; required vs empty; format (email, CNIC, mobile); allowed enums (`province`, `gender`, `segment`, `heard_about`, **`application_status`** including `PENDING`, `APPROVED`, `REJECTED`); `user_id` / `id` positive int when set; `course_id` type when on entity; `rejection_reason` type/length caps if modeled |
-| **Business validation** | **Use cases only** | Uniqueness (CNIC/email/mobile via repo); **course exists and is published** on register (via `courses` use case — not serializer); **approve/reject only from PENDING**; **link only when APPROVED and `user_id` null**; **CreateApplicant** requires existing user (`GetUserUseCase`); conflicts → `ApplicantConflictError` / `ValidationError` + `ApplicantErrorList` as today |
+| **Business validation** | **Use cases only** | Uniqueness (CNIC/email/mobile via repo); **course exists and is published** on register (via `courses` use case — not serializer); **approve/reject only from PENDING**; **link only when APPROVED and `user_id` null**; **CreateApplicant** requires existing user (`GetUserUseCase`); conflicts → `ConflictError` / `ValidationError` + `ApplicantErrorList` (module error strings; exceptions in `common.exceptions`) |
 
 **Do not**
 

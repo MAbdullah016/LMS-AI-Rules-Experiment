@@ -1,7 +1,7 @@
 from applicants.domain.application.interfaces.register_applicant_data import RegisterApplicantDataInterface, RegisterApplicantResultDataInterface
 from applicants.domain.application.usecases.boundaries.register_applicant_boundaries import RegisterApplicantBoundaries
 from applicants.infrastructure.error_list.applicant_error_list import ApplicantErrorList
-from applicants.infrastructure.exceptions.applicant_conflict_error import ApplicantConflictError
+from common.exceptions.conflict_error import ConflictError
 from common.exceptions.validation_error import ValidationError
 from courses.domain.application.usecases.get_course import GetCourseUseCase
 
@@ -27,7 +27,7 @@ class RegisterApplicantUseCase:
         entity = RegisterApplicantBoundaries.input_boundary(data)
 
         if self.applicant_repository.get_by_cnic(entity.cnic) is not None:
-            ApplicantConflictError.raise_conflict(
+            ConflictError.raise_conflict(
                 "DUPLICATE_CNIC",
                 ApplicantErrorList.CNIC_ALREADY_EXISTS,
             )
@@ -35,7 +35,7 @@ class RegisterApplicantUseCase:
         if entity.email:
             existing_email = self.applicant_repository.get_by_email(entity.email)
             if existing_email is not None:
-                ApplicantConflictError.raise_conflict(
+                ConflictError.raise_conflict(
                     "DUPLICATE_EMAIL",
                     ApplicantErrorList.EMAIL_ALREADY_EXISTS,
                 )
@@ -45,7 +45,7 @@ class RegisterApplicantUseCase:
                 entity.mobile,
             )
             if existing_mobile is not None:
-                ApplicantConflictError.raise_conflict(
+                ConflictError.raise_conflict(
                     "DUPLICATE_MOBILE",
                     ApplicantErrorList.MOBILE_ALREADY_EXISTS,
                 )

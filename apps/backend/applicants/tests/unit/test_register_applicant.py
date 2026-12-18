@@ -3,7 +3,7 @@ import unittest
 from repo_configuration.config import ConfigurationRepository
 from applicants.domain.application.interfaces.register_applicant_data import RegisterApplicantDataInterface
 from applicants.domain.application.usecases.register_applicant import RegisterApplicantUseCase
-from applicants.infrastructure.exceptions.applicant_conflict_error import ApplicantConflictError
+from common.exceptions.conflict_error import ConflictError
 from common.exceptions.validation_error import ValidationError
 from courses.domain.entities.course import CourseEntity
 
@@ -86,7 +86,7 @@ class RegisterApplicantUseCaseTests(unittest.TestCase):
     def test_rejects_duplicate_cnic(self):
         self.use_case.register_applicant(self._valid_payload())
 
-        with self.assertRaises(ApplicantConflictError) as ctx:
+        with self.assertRaises(ConflictError) as ctx:
             self.use_case.register_applicant(
                 self._valid_payload(
                     email="other@studio.com",
@@ -100,7 +100,7 @@ class RegisterApplicantUseCaseTests(unittest.TestCase):
     def test_rejects_duplicate_email(self):
         self.use_case.register_applicant(self._valid_payload())
 
-        with self.assertRaises(ApplicantConflictError) as ctx:
+        with self.assertRaises(ConflictError) as ctx:
             self.use_case.register_applicant(
                 self._valid_payload(
                     cnic="3520212345679",
@@ -113,7 +113,7 @@ class RegisterApplicantUseCaseTests(unittest.TestCase):
     def test_rejects_duplicate_mobile(self):
         self.use_case.register_applicant(self._valid_payload())
 
-        with self.assertRaises(ApplicantConflictError) as ctx:
+        with self.assertRaises(ConflictError) as ctx:
             self.use_case.register_applicant(
                 self._valid_payload(
                     cnic="3520212345679",
