@@ -1,5 +1,11 @@
 /** Where an applicant is in the apply flow. */
 export type ApplicationStatus =
+  | 'pending'
+  | 'approved'
+  | 'rejected'
+  | 'PENDING'
+  | 'APPROVED'
+  | 'REJECTED'
   | 'REGISTERED'
   | 'ELIGIBLE'
   | 'NOT_ELIGIBLE'
@@ -39,4 +45,6 @@ export interface ApplicantRegistration {
   disability: string;
   segment: string;
   heardAbout: string;
+  /** Catalog course the guest is applying to (required on apply). */
+  courseId: number;
 }

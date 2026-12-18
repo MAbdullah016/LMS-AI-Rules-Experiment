@@ -105,16 +105,19 @@ class ApplicantView(APIView):
             disability=request.data.get("disability"),
             segment=request.data.get("segment"),
             heard_about=request.data.get("heard_about"),
+            course_id=request.data.get("course_id"),
         )
 
         result = RegisterApplicantUseCase(
             ConfigurationRepository.applicant_repository(),
+            ConfigurationRepository.course_repository(),
         ).register_applicant(register_data)
 
         tokens = issue_applicant_token_pair(result.applicant_id)
         payload = {
             "applicant_id": result.applicant_id,
             "status": result.status,
+            "course_id": result.course_id,
             **tokens,
         }
 

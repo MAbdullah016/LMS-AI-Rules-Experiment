@@ -40,6 +40,9 @@ ALLOWED_HEARD_ABOUT = frozenset({
 })
 
 ALLOWED_APPLICATION_STATUSES = frozenset({
+    "PENDING",
+    "APPROVED",
+    "REJECTED",
     "REGISTERED",
     "ELIGIBLE",
     "NOT_ELIGIBLE",
@@ -48,6 +51,8 @@ ALLOWED_APPLICATION_STATUSES = frozenset({
     "ENROLLED",
     "WAITLISTED",
 })
+
+MAX_REJECTION_REASON_LENGTH = 2000
 
 PK_MOBILE_PATTERN = re.compile(r"^03\d{2}-\d{7}$")
 
@@ -75,9 +80,13 @@ class ApplicantEntity:
         email: str = "",
         mobile: str = "",
         application_status: str = "REGISTERED",
+        course_id: Optional[int] = None,
+        rejection_reason: Optional[str] = None,
     ):
         self.id = id
         self.user_id = user_id
+        self.course_id = course_id
+        self.rejection_reason = rejection_reason
         self.name = name
         self.email = email
         self.mobile = mobile
@@ -313,3 +322,45 @@ class ApplicantEntity:
         self._heard_about = value
 
     heard_about = property(get_heard_about, set_heard_about)
+
+    def get_course_id(self) -> Optional[int]:
+        return self._course_id
+
+    def set_course_id(self, value: Optional[int]) -> None:
+        if value is None:
+            self._course_id = None
+            return
+
+        if isinstance(value, bool) or not isinstance(value, int):
+            ValidationError.raise_error(ApplicantErrorList.INVALID_COURSE_ID)
+
+        if value <= 0:
+            ValidationError.raise_error(ApplicantErrorList.INVALID_COURSE_ID)
+
+        self._course_id = value
+
+    course_id = property(get_course_id, set_course_id)
+
+    def get_rejection_reason(self) -> Optional[str]:
+        return self._rejection_reason
+
+    def set_rejection_reason(self, value: Optional[str]) -> None:
+        if value is None or value == "":
+            self._rejection_reason = None
+            return
+
+        if not isinstance(value, str):
+            ValidationError.raise_error(ApplicantErrorList.INVALID_REJECTION_REASON)
+
+        value = value.strip()
+
+        if not value:
+            self._rejection_reason = None
+            return
+
+        if len(value) > MAX_REJECTION_REASON_LENGTH:
+            ValidationError.raise_error(ApplicantErrorList.INVALID_REJECTION_REASON)
+
+        self._rejection_reason = value
+
+    rejection_reason = property(get_rejection_reason, set_rejection_reason)

@@ -15,3 +15,5 @@
 | **My Courses** | Learner dashboard listing enrolled certification tracks; MVP FSD §4. |
 | **Refine** | Learner UI control to filter courses by status and change sort order (FSD §4.2). |
 | **VUE number** | Official exam identifier shown on a course card when applicable. |
+| **Application (pending)** | Guest-submitted apply record awaiting administrator review; **application_status** **pending**, includes **course_id**. |
+| **Application (approved / rejected)** | Administrator decision on a **pending** application; **approved** allows onboarding; **rejected** stores **rejection_reason** and does not create a user account. |

@@ -15,4 +15,6 @@ class ApplicantDataInterface:
     is_person_with_disability: Optional[bool] = None
     segment: Optional[str] = None
     heard_about: Optional[str] = None
-    application_status: Optional[str] = None
+    application_status: Optional[str] = None
+    course_id: Optional[int] = None
+    rejection_reason: Optional[str] = None

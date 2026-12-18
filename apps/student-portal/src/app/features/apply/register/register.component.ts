@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { LmsBackButtonComponent, LmsButtonComponent, LmsInputComponent, LmsRadioCollapseComponent } from '@lms/ui';
 import {
   DISABILITY, ERROR_CODES, GENDERS, HEARD_ABOUT, PROVINCES, SEGMENTS, fieldErrorsOf,
@@ -32,6 +32,7 @@ const SERVER_FIELD: Record<string, FieldName> = {
 export class RegisterComponent {
   private readonly fb = inject(FormBuilder).nonNullable;
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly flow = inject(ApplyFlowService);
 
   protected readonly provinces = PROVINCES;
@@ -93,7 +94,17 @@ export class RegisterComponent {
       return;
     }
 
-    const payload: ApplicantRegistration = this.form.getRawValue();
+    const rawCourseId = this.route.snapshot.queryParamMap.get('course_id');
+    const courseId = rawCourseId != null ? Number(rawCourseId) : NaN;
+    if (!Number.isInteger(courseId) || courseId <= 0) {
+      this.formError.set('Choose a course from the catalog before applying.');
+      return;
+    }
+
+    const payload: ApplicantRegistration = {
+      ...this.form.getRawValue(),
+      courseId,
+    };
 
     this.submitting.set(true);
     this.formError.set(null);

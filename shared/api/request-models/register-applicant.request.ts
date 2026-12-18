@@ -11,4 +11,6 @@ export interface RegisterApplicantRequest {
   disability: string;
   segment: string;
   heard_about: string;
+  /** Required on guest apply (catalog course id). */
+  course_id: number;
 }

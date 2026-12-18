@@ -46,3 +46,12 @@ class ApplicantEntityTests(unittest.TestCase):
     def test_rejects_invalid_heard_about(self):
         with self.assertRaises(ValidationError):
             self.create_entity(heard_about="invalid")
+
+    def test_accepts_pending_status(self):
+        entity = self.create_entity(application_status="PENDING", course_id=42)
+        self.assertEqual(entity.application_status, "PENDING")
+        self.assertEqual(entity.course_id, 42)
+
+    def test_rejects_invalid_course_id(self):
+        with self.assertRaises(ValidationError):
+            self.create_entity(course_id=0)

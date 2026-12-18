@@ -19,6 +19,14 @@ class Applicant(models.Model):
     segment = models.CharField(max_length=32)
     heard_about = models.CharField(max_length=32)
     application_status = models.CharField(max_length=32, default="REGISTERED")
+    course = models.ForeignKey(
+        "courses.Course",
+        on_delete=models.PROTECT,
+        related_name="applicants",
+        null=True,
+        blank=True,
+    )
+    rejection_reason = models.TextField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

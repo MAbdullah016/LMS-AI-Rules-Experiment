@@ -21,6 +21,7 @@ export function toRegisterApplicantRequest(form: ApplicantRegistration): Registe
     disability: form.disability,
     segment: form.segment,
     heard_about: form.heardAbout,
+    course_id: form.courseId,
   };
 }
 

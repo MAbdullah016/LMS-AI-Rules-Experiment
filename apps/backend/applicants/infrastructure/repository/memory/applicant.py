@@ -37,6 +37,8 @@ class InMemoryApplicantRepository:
         applicant_being_updated.segment = applicant.segment
         applicant_being_updated.heard_about = applicant.heard_about
         applicant_being_updated.application_status = applicant.application_status
+        applicant_being_updated.course_id = applicant.course_id
+        applicant_being_updated.rejection_reason = applicant.rejection_reason
 
         return applicant_being_updated
 

@@ -20,6 +20,8 @@ def _to_entity(model: ApplicantModel) -> ApplicantEntity:
         segment=model.segment,
         heard_about=model.heard_about,
         application_status=model.application_status,
+        course_id=model.course_id,
+        rejection_reason=model.rejection_reason,
     )
 
 

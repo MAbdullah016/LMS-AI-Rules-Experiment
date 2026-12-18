@@ -19,6 +19,8 @@ class ApplicantOperations:
             segment=applicant.segment,
             heard_about=applicant.heard_about,
             application_status=applicant.application_status,
+            course_id=applicant.course_id,
+            rejection_reason=applicant.rejection_reason,
         )
 
     @staticmethod
@@ -66,6 +68,8 @@ class ApplicantOperations:
         model.segment = applicant.segment
         model.heard_about = applicant.heard_about
         model.application_status = applicant.application_status
+        model.course_id = applicant.course_id
+        model.rejection_reason = applicant.rejection_reason
         model.save()
 
         return model

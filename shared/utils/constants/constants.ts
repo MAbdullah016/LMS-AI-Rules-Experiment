@@ -1,6 +1,12 @@
 import type { ApplicationStatus } from '../../types/applicant/applicant.types';
 
 export const APPLICATION_STATUS: Record<ApplicationStatus, ApplicationStatus> = {
+  pending: 'pending',
+  approved: 'approved',
+  rejected: 'rejected',
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
   REGISTERED: 'REGISTERED',
   ELIGIBLE: 'ELIGIBLE',
   NOT_ELIGIBLE: 'NOT_ELIGIBLE',

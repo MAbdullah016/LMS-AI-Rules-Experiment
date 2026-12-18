@@ -4,7 +4,7 @@ import { isValidCnic, isValidPkMobile } from '../rules/applicant.rules';
 
 /** Mirrors POST /api/v1/applicants/ required fields. Mobile is the only optional contact field. */
 export const REGISTER_APPLICANT_REQUIRED_FIELDS = [
-  'name', 'cnic', 'email', 'province', 'gender', 'segment', 'heard_about',
+  'name', 'cnic', 'email', 'province', 'gender', 'segment', 'heard_about', 'course_id',
 ] as const;
 
 /** Returns field -> message. Empty object = valid. Same function runs in the test API. */
@@ -22,5 +22,13 @@ export function validateRegisterApplicant(
 
   const mobile = String(b.mobile ?? '').trim();
   if (mobile && !isValidPkMobile(mobile)) errors['mobile'] = 'Mobile must look like 03XX-XXXXXXX';
+
+  const courseId = b.course_id;
+  if (courseId === undefined || courseId === null) {
+    if (!errors['course_id']) errors['course_id'] = 'This field is required';
+  } else if (typeof courseId !== 'number' || !Number.isInteger(courseId) || courseId <= 0) {
+    errors['course_id'] = 'Enter a valid course id';
+  }
+
   return errors;
 }

@@ -29,3 +29,6 @@ class ApplicantErrorList:
     INVALID_SEGMENT = "Applicant segment is not supported."
     HEARD_ABOUT_REQUIRED = "How you heard about the programme is required."
     INVALID_HEARD_ABOUT = "How you heard about the programme is not supported."
+    COURSE_ID_REQUIRED = "Course id is required."
+    INVALID_COURSE_ID = "Course id is invalid."
+    INVALID_REJECTION_REASON = "Rejection reason is invalid."

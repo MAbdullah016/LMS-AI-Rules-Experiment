@@ -13,9 +13,11 @@ class RegisterApplicantDataInterface:
     disability: Optional[str] = None
     segment: Optional[str] = None
     heard_about: Optional[str] = None
+    course_id: Optional[int] = None
 
 
 @dataclass
 class RegisterApplicantResultDataInterface:
     applicant_id: int
     status: str
+    course_id: Optional[int] = None

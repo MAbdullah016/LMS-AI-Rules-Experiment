@@ -25,6 +25,8 @@ class ApplicantBoundaries:
             segment=data.segment or "",
             heard_about=data.heard_about or "",
             application_status=data.application_status or "REGISTERED",
+            course_id=data.course_id,
+            rejection_reason=data.rejection_reason,
         )
 
     @classmethod
@@ -42,6 +44,8 @@ class ApplicantBoundaries:
             segment=entity.segment,
             heard_about=entity.heard_about,
             application_status=entity.application_status,
+            course_id=entity.course_id,
+            rejection_reason=entity.rejection_reason,
         )
 
     @classmethod

@@ -29,7 +29,8 @@ class RegisterApplicantBoundaries:
             ),
             segment=data.segment or "",
             heard_about=data.heard_about or "",
-            application_status="ELIGIBLE",
+            application_status="PENDING",
+            course_id=data.course_id,
         )
 
     @classmethod
@@ -40,4 +41,5 @@ class RegisterApplicantBoundaries:
         return RegisterApplicantResultDataInterface(
             applicant_id=entity.id,
             status=entity.application_status,
+            course_id=entity.course_id,
         )

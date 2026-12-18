@@ -14,11 +14,13 @@ class ApplicantResponseSerializer(serializers.Serializer):
     segment = serializers.CharField()
     heard_about = serializers.CharField()
     application_status = serializers.CharField()
+    course_id = serializers.IntegerField(allow_null=True)
 
 
 class RegisterApplicantResponseSerializer(serializers.Serializer):
     applicant_id = serializers.IntegerField()
     status = serializers.CharField()
+    course_id = serializers.IntegerField(allow_null=True)
     access = serializers.CharField()
     refresh = serializers.CharField()
     expires_in = serializers.IntegerField()

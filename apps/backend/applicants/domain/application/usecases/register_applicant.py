@@ -11,17 +11,27 @@ from applicants.infrastructure.error_list.applicant_error_list import (
 from applicants.infrastructure.exceptions.applicant_conflict_error import (
     ApplicantConflictError,
 )
+from common.exceptions.validation_error import ValidationError
+from courses.domain.application.usecases.get_course import GetCourseUseCase
 
 
 class RegisterApplicantUseCase:
 
-    def __init__(self, applicant_repository):
+    def __init__(self, applicant_repository, course_repository):
         self.applicant_repository = applicant_repository
+        self.course_repository = course_repository
 
     def register_applicant(
         self,
         data: RegisterApplicantDataInterface,
     ) -> RegisterApplicantResultDataInterface:
+
+        if data.course_id is None:
+            ValidationError.raise_error(ApplicantErrorList.COURSE_ID_REQUIRED)
+
+        GetCourseUseCase(self.course_repository).get_published_course_by_id(
+            data.course_id,
+        )
 
         entity = RegisterApplicantBoundaries.input_boundary(data)
 

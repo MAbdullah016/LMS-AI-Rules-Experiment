@@ -11,4 +11,4 @@
 
 ## In code
 
-_(Filled during tasks.)_
+- **applicants** — Guest **RegisterApplicantUseCase** requires **course_id**, validates published course via **courses** **GetCourseUseCase.get_published_course_by_id**, persists **PENDING** (+ **course_id** on entity/model); superuser **user_id** POST still uses **CreateApplicantUseCase**. Migration `0005_applicant_course_and_review_fields`. Unit tests under `applicants/tests/unit/` (MEMORY backend).
