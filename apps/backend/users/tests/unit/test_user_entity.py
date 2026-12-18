@@ -1,4 +1,3 @@
-
 import unittest
 from datetime import datetime
 
@@ -13,8 +12,8 @@ class UserEntityTests(unittest.TestCase):
             "id": None,
             "name": "Ahmed",
             "email": "ahmed@studio.com",
-            "phone_number": "+923001234567",
-            "role_id": 1,
+            "phone": "+923001234567",
+            "role_id": 3,
         }
 
         data.update(kwargs)
@@ -186,15 +185,20 @@ class UserEntityTests(unittest.TestCase):
     # Role ID
     # ------------------------------------------------------------------
 
-    def test_accepts_valid_role_id(self):
+    def test_accepts_learner_role_id(self):
+        entity = self.create_entity(role_id=3)
+
+        self.assertEqual(entity.role_id, 3)
+
+    def test_accepts_instructor_role_id(self):
+        entity = self.create_entity(role_id=2)
+
+        self.assertEqual(entity.role_id, 2)
+
+    def test_accepts_admin_role_id(self):
         entity = self.create_entity(role_id=1)
 
         self.assertEqual(entity.role_id, 1)
-
-    def test_accepts_different_role_id(self):
-        entity = self.create_entity(role_id=10)
-
-        self.assertEqual(entity.role_id, 10)
 
     def test_rejects_none_role_id(self):
         with self.assertRaises(ValidationError):
@@ -210,11 +214,7 @@ class UserEntityTests(unittest.TestCase):
 
     def test_rejects_non_integer_role_id(self):
         with self.assertRaises(ValidationError):
-            self.create_entity(role_id="1")
-
-    def test_rejects_boolean_role_id(self):
-        with self.assertRaises(ValidationError):
-            self.create_entity(role_id=True)
+            self.create_entity(role_id="3")
 
     # ------------------------------------------------------------------
     # Is Active

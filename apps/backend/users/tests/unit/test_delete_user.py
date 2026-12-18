@@ -7,7 +7,6 @@ from users.domain.application.usecases.create_user import CreateUserUseCase
 from users.domain.application.usecases.delete_user import DeleteUserUseCase
 from users.domain.application.usecases.get_user import GetUserUseCase
 from common.exceptions.validation_error import ValidationError
-from user_role.domain.entities.user_role import UserRoleEntity
 
 
 class DeleteUserUseCaseTests(unittest.TestCase):
@@ -17,10 +16,6 @@ class DeleteUserUseCaseTests(unittest.TestCase):
 
         self.repository = ConfigurationRepository.user_repository()
         self.role_repository = ConfigurationRepository.role_repository()
-        role = self.role_repository.create(
-            UserRoleEntity(id=None, code="LEARNER", label="Learner")
-        )
-        self.role_id = role.id
 
         self.created = CreateUserUseCase(
             self.repository,
@@ -29,8 +24,8 @@ class DeleteUserUseCaseTests(unittest.TestCase):
             UserDataInterface(
                 name="To Delete",
                 email="delete-me@studio.com",
-                phone_number="+923001234567",
-                role_id=self.role_id,
+                phone="+923001234567",
+                role_id=3,
             )
         )
 
@@ -49,8 +44,8 @@ class DeleteUserUseCaseTests(unittest.TestCase):
         self.assertEqual(result.id, self.created.id)
         self.assertEqual(result.name, "To Delete")
         self.assertEqual(result.email, "delete-me@studio.com")
-        self.assertEqual(result.phone_number, "+923001234567")
-        self.assertEqual(result.role_id, self.role_id)
+        self.assertEqual(result.phone, "+923001234567")
+        self.assertEqual(result.role_id, 3)
         self.assertFalse(result.is_active)
 
     def test_deactivation_by_id_does_not_remove_user(self):
@@ -70,8 +65,8 @@ class DeleteUserUseCaseTests(unittest.TestCase):
             UserDataInterface(
                 name="Other User",
                 email="other@studio.com",
-                phone_number="+923001234568",
-                role_id=self.role_id,
+                phone="+923001234568",
+                role_id=3,
             )
         )
 
@@ -125,8 +120,8 @@ class DeleteUserUseCaseTests(unittest.TestCase):
         self.assertEqual(result.id, self.created.id)
         self.assertEqual(result.name, "To Delete")
         self.assertEqual(result.email, "delete-me@studio.com")
-        self.assertEqual(result.phone_number, "+923001234567")
-        self.assertEqual(result.role_id, self.role_id)
+        self.assertEqual(result.phone, "+923001234567")
+        self.assertEqual(result.role_id, 3)
         self.assertFalse(result.is_active)
 
     def test_deactivation_by_email_does_not_remove_user(self):
@@ -169,8 +164,8 @@ class DeleteUserUseCaseTests(unittest.TestCase):
         self.assertEqual(result.id, self.created.id)
         self.assertEqual(result.name, "To Delete")
         self.assertEqual(result.email, "delete-me@studio.com")
-        self.assertEqual(result.phone_number, "+923001234567")
-        self.assertEqual(result.role_id, self.role_id)
+        self.assertEqual(result.phone, "+923001234567")
+        self.assertEqual(result.role_id, 3)
         self.assertIsNone(self.repository.get_by_id(self.created.id))
 
     def test_delete_by_id_does_not_remove_user(self):
@@ -190,8 +185,8 @@ class DeleteUserUseCaseTests(unittest.TestCase):
             UserDataInterface(
                 name="Other User",
                 email="other@studio.com",
-                phone_number="+923001234568",
-                role_id=self.role_id,
+                phone="+923001234568",
+                role_id=3,
             )
         )
 
@@ -243,8 +238,8 @@ class DeleteUserUseCaseTests(unittest.TestCase):
         self.assertEqual(result.id, self.created.id)
         self.assertEqual(result.name, "To Delete")
         self.assertEqual(result.email, "delete-me@studio.com")
-        self.assertEqual(result.phone_number, "+923001234567")
-        self.assertEqual(result.role_id, self.role_id)
+        self.assertEqual(result.phone, "+923001234567")
+        self.assertEqual(result.role_id, 3)
         self.assertIsNone(self.repository.get_by_id(self.created.id))
 
     def test_delete_by_email_does_not_remove_user(self):

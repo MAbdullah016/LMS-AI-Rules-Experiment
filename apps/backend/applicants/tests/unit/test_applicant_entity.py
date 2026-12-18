@@ -10,6 +10,9 @@ class ApplicantEntityTests(unittest.TestCase):
         data = {
             "id": None,
             "user_id": 1,
+            "name": "Test Applicant",
+            "email": "test@studio.com",
+            "mobile": "",
             "cnic": "3520212345678",
             "province": "punjab",
             "gender": "male",

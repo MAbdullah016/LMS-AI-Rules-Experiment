@@ -23,35 +23,25 @@ export const API_URL = {
     LOGOUT: { method: 'POST', url: `${BASE}/auth/logout/` },
     FORGOT_PASSWORD: { method: 'POST', url: `${BASE}/auth/forgot-password/` },
     RESET_PASSWORD: { method: 'POST', url: `${BASE}/auth/reset-password/` },
-    // Enrolled applicant sets the password of their new account, then signs in.
-    CREATE_PASSWORD: { method: 'POST', url: `${BASE}/applicants/password/` },
   },
-  REGISTRATION: {
-    REGISTER_APPLICANT: {method: 'POST', url: `${BASE}/register/applicant/`},
-    },
   APPLICANTS: {
-    // Apart from CREATE, these act on the applicant the access token belongs to: no id in the URL, so nothing to guess.
-    ELIGIBILITY: { method: 'GET', url: `${BASE}/applicants/eligibility/` },
-    SUBMIT_ASSESSMENT: { method: 'POST', url: `${BASE}/applicants/assessment/` },
-    PLACEMENT: { method: 'GET', url: `${BASE}/applicants/placement/` },
-    ENROL: { method: 'POST', url: `${BASE}/applicants/enrol/` },
+    CREATE: { method: 'POST', url: `${BASE}/applicants/` },
+    // "me" = the applicant identified by the access token. No id in the URL, so there is nothing to guess.
+    ELIGIBILITY: { method: 'GET', url: `${BASE}/applicants/me/eligibility/` },
+    SUBMIT_ASSESSMENT: { method: 'POST', url: `${BASE}/applicants/me/assessment/` },
+    PLACEMENT: { method: 'GET', url: `${BASE}/applicants/me/placement/` },
+    ENROL: { method: 'POST', url: `${BASE}/applicants/me/enrol/` },
+    // Enrolled applicant sets the password of their new account, then signs in.
+    CREATE_PASSWORD: { method: 'POST', url: `${BASE}/applicants/me/password/` },
   },
   ASSESSMENT: {
     QUESTIONS: { method: 'GET', url: `${BASE}/assessment/questions/` },
   },
-  LEARNER: {
-    MY_COURSES: { method: 'GET', url: `${BASE}/learners/courses/` },
-    COURSE_OUTLINE: { method: 'GET', url: `${BASE}/learners/courses/:course_id/outline/` },
-    // Called when the learner finishes the first-login orientation, so it is not shown again.
-    COMPLETE_ORIENTATION: { method: 'POST', url: `${BASE}/learners/orientation/complete/` },
+  LEARNERS: {
+    MY_COURSES: { method: 'GET', url: `${BASE}/learners/me/courses/` },
   },
-  // Staff only (ADMIN / INSTRUCTOR)
-  ADMIN: {
-    HOME: { method: 'GET', url: `${BASE}/admin/home/` },
-  },
-  STAFF: {
-    // ?view=staff|student|honor (and &student_id= for `student`)
-    COURSE_OUTLINE: { method: 'GET', url: `${BASE}/staff/courses/:course_id/outline/` },
-    COURSE_STUDENTS: { method: 'GET', url: `${BASE}/staff/courses/:course_id/students/` },
+  CATALOG: {
+    LIST: { method: 'GET', url: `${BASE}/catalog/courses/` },
+    DETAIL: { method: 'GET', url: `${BASE}/catalog/courses/:courseId/` },
   },
 } as const satisfies Record<string, Record<string, ApiEndpoint>>;

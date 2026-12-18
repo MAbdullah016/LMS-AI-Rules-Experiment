@@ -23,16 +23,7 @@ export interface ApplicantsDb {
 
 const FILE = 'applicants.json';
 
-/** Records saved before the field was renamed carry `status`; read them as `application_status`. */
-const withApplicationStatus = (r: ApplicantRecord & { status?: ApplicantRecord['application_status'] }): ApplicantRecord => ({
-  ...r,
-  application_status: r.application_status ?? r.status ?? 'REGISTERED',
-});
-
-export const loadApplicants = (): ApplicantsDb => {
-  const db = readJSON<ApplicantsDb>(FILE, { applicants: [] });
-  return { ...db, applicants: db.applicants.map(withApplicationStatus) };
-};
+export const loadApplicants = (): ApplicantsDb => readJSON<ApplicantsDb>(FILE, { applicants: [] });
 export const saveApplicants = (db: ApplicantsDb): void => writeJSON(FILE, db);
 
 export type ApplicantLookup =

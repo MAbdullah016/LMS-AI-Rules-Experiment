@@ -69,7 +69,6 @@ export class NeedsAssessmentComponent {
     this.submitting.set(false);
 
     if (res.status === 'success') {
-      this.flow.applicationStatus.set(res.data.application_status);
       await this.router.navigateByUrl('/apply/placement');
       return;
     }

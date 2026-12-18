@@ -10,7 +10,7 @@ Installed by **`/adopt-ai-rules`** (or `ai-rules/scripts/install-ai-rules-sync.s
 | `hooks/post-merge` | Runs `sync.sh` after `git pull` |
 | `hooks/post-checkout` | Runs `sync.sh` after clone / branch checkout |
 
-**Teammates:** `pnpm install` (if the repo sets `"prepare": "bash ai-rules-sync/sync.sh"`) or run `bash ai-rules-sync/sync.sh` once. After that, `git pull` runs the merge hook automatically.
+**Teammates:** `npm install` (if the repo sets `"prepare": "bash ai-rules-sync/sync.sh"`) or run `bash ai-rules-sync/sync.sh` once. After that, `git pull` runs the merge hook automatically.
 
 Each sync checks out the latest **`ai-rules` `main`** (`git submodule update --remote`). You do not need manual submodule bumps for day-to-day rule updates.
 

@@ -11,6 +11,9 @@ class ApplicantBoundaries:
         return ApplicantEntity(
             id=data.id,
             user_id=data.user_id,
+            name=data.name or "",
+            email=data.email or "",
+            mobile=(data.mobile or "").strip(),
             cnic=data.cnic or "",
             province=data.province or "",
             gender=data.gender or "",
@@ -21,7 +24,7 @@ class ApplicantBoundaries:
             ),
             segment=data.segment or "",
             heard_about=data.heard_about or "",
-            # application_status=data.application_status or "",
+            application_status=data.application_status or "REGISTERED",
         )
 
     @classmethod
@@ -29,13 +32,16 @@ class ApplicantBoundaries:
         return ApplicantDataInterface(
             id=entity.id,
             user_id=entity.user_id,
+            name=entity.name,
+            email=entity.email,
+            mobile=entity.mobile,
             cnic=entity.cnic,
             province=entity.province,
             gender=entity.gender,
             is_person_with_disability=entity.is_person_with_disability,
             segment=entity.segment,
             heard_about=entity.heard_about,
-            # application_status=entity.application_status,
+            application_status=entity.application_status,
         )
 
     @classmethod

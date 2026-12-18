@@ -3,7 +3,6 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { LmsBackButtonComponent, LmsBannerComponent, LmsButtonComponent, LmsInputComponent } from '@lms/ui';
 import { requestPasswordReset } from '@lms/services';
-import { CURRENT_ENV, ENV } from '@lms/config';
 
 /** Forgot password: ask for the Email or CNIC, then confirm that a reset link was sent. */
 @Component({
@@ -22,8 +21,6 @@ export class ForgotPasswordComponent {
   protected readonly formError = signal<string | null>(null);
   /** The server's confirmation message; set once the request succeeded. */
   protected readonly sentMessage = signal<string | null>(null);
-  /** Test API only: the link that would have been emailed, so it can be followed without an inbox. */
-  protected readonly devLink = signal<string | null>(null);
 
   protected readonly form = this.fb.group({ identifier: ['', Validators.required] });
   private submitAttempted = false;
@@ -44,10 +41,7 @@ export class ForgotPasswordComponent {
     const res = await requestPasswordReset(this.form.controls.identifier.value);
     this.submitting.set(false);
 
-    if (res.status === 'success') {
-      this.sentMessage.set(res.data.message);
-      if (ENV[CURRENT_ENV].USE_TEST_API) this.devLink.set(res.data.dev_reset_link ?? null);
-    }
+    if (res.status === 'success') this.sentMessage.set(res.data.message);
     else this.formError.set(res.message);
   }
 

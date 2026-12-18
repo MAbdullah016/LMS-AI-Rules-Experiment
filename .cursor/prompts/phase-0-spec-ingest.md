@@ -34,7 +34,14 @@ Follow `.cursor/prompts/_registry-contract.md` for `/run-ingest-spec`: core regi
 ## Discovery (interactive)
 1. List obvious workflow anchors (`docs/context-registry/index.md`, `docs/screens/INDEX.md`, `docs/product/constraints.md` if present).
 2. Ask user which paths to read for ingest (add to **Sources** in `constraints.md`). **Default ignore** unless user includes: canonical `docs/screens/{role}/*.md`, `docs/tasks/**`, registry **In code** sections (read for drift only if user asks).
-3. Read confirmed paths + functional spec only.
+3. **Spoken checklist — ask every time, out loud. Do not infer "None."** Record every answer, including "None", on each draft under **Context** (below). A skipped question and a "None" answer must be distinguishable later.
+   - Design files, or a design-canvas directory?
+   - A running/live reference (preview URL, a reachable deployed instance)?
+   - Current server/environment URL(s) for this spec?
+   - Related tickets or docs not already in the functional spec?
+   - Does this replace, port, or extend an existing screen or flow? Which one — the file, or where in the running app it is reached?
+   - Anything else worth attaching (a thread, a screenshot, a prior similar screen)?
+4. Read confirmed paths + functional spec only.
 
 ## Read first (workflow — always)
 1. `docs/context-registry/index.md` → `workflow.md`, `summary.md`, `terminology.md`
@@ -55,6 +62,7 @@ Keep concise (agent-readable, not exhaustive):
 | Section | Content |
 |---------|---------|
 | Metadata | Ref, Name, Role, Type, Route (TBD ok), Build order #, link to functional spec section/anchor |
+| Context | spoken-checklist answers, each including "None" when that was the answer |
 | User goal | 3–5 bullets |
 | Layout | ASCII sketch |
 | States | happy path + key edges (names only) |

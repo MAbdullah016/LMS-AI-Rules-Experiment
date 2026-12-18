@@ -18,14 +18,13 @@ def seed_roles(apps, schema_editor):
             UserRole(code="ADMIN", label="Administrator"),
             UserRole(code="INSTRUCTOR", label="Instructor"),
             UserRole(code="LEARNER", label="Learner"),
-            UserRole(code="APPLICANT", label="Applicant"),
         ]
     )
 
 
 def unseed_roles(apps, schema_editor):
     UserRole = apps.get_model("user_role", "UserRole")
-    UserRole.objects.filter(code__in=["ADMIN", "INSTRUCTOR", "LEARNER", "APPLICANT"]).delete()
+    UserRole.objects.filter(code__in=["ADMIN", "INSTRUCTOR", "LEARNER"]).delete()
 
 
 class Migration(migrations.Migration):

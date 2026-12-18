@@ -5,4 +5,3 @@
 .start__list li { display: flex; align-items: flex-start; gap: 10px; }
 .start__list svg { flex: none; margin-top: 3px; }
 .start__go { display: flex; align-items: center; gap: 16px; }
-.start__error { padding: 8px 12px; border: 1.5px solid #000; border-radius: 12px; font-size: 13px; font-weight: 600; }

@@ -1,4 +1,4 @@
-/** POST API_URL.AUTH.CREATE_PASSWORD */
+/** POST API_URL.APPLICANTS.CREATE_PASSWORD */
 export interface CreatePasswordResponse {
   message: string;
 }

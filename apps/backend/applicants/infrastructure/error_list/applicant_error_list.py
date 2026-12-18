@@ -2,6 +2,15 @@ class ApplicantErrorList:
     APPLICANT_NOT_FOUND = "Applicant not found."
     APPLICANT_ALREADY_EXISTS = "An applicant profile already exists for this user."
     CNIC_ALREADY_EXISTS = "An applicant with this CNIC already exists."
+    EMAIL_ALREADY_EXISTS = "An application with this email already exists."
+    MOBILE_ALREADY_EXISTS = (
+        "An application with this mobile number already exists."
+    )
+    NAME_REQUIRED = "Name is required."
+    EMAIL_REQUIRED = "A valid email address is required."
+    INVALID_EMAIL = "Enter a valid email address."
+    INVALID_MOBILE = "Mobile must look like 03XX-XXXXXXX."
+    INVALID_APPLICATION_STATUS = "Application status is not supported."
     CNIC_REQUIRED = "A valid CNIC is required."
     INVALID_CNIC = "CNIC format is invalid."
     PROVINCE_REQUIRED = "Province or territory is required."

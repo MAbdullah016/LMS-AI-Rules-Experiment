@@ -4,7 +4,7 @@ import { isValidCnic, isValidPkMobile } from '../rules/applicant.rules';
 
 /** Mirrors POST /api/v1/applicants/ required fields. Mobile is the only optional contact field. */
 export const REGISTER_APPLICANT_REQUIRED_FIELDS = [
-  'full_name', 'cnic', 'email', 'province', 'gender', 'segment', 'heard_about',
+  'name', 'cnic', 'email', 'province', 'gender', 'segment', 'heard_about',
 ] as const;
 
 /** Returns field -> message. Empty object = valid. Same function runs in the test API. */

@@ -1,0 +1,40 @@
+.catalog-list {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+.catalog-list__cards {
+  margin-top: 16px;
+}
+
+.catalog-list__card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.catalog-list__title {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.catalog-list__vendor {
+  margin: 0;
+}
+
+.catalog-list__vue,
+.catalog-list__grade {
+  margin: 0;
+}
+
+.catalog-list__actions {
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.catalog-list__actions--row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

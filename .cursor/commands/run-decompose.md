@@ -4,7 +4,7 @@ Execute `.cursor/prompts/phase-2-task-decomposition.md` for **one** pruned scree
 
 **Attach:** spec path (e.g. `docs/screens/{role}/A-01b-example.md`). Optional: tasks path (e.g. `docs/tasks/{role}/A01b-tasks.md`) — omit to derive from spec Metadata.
 
-0. **Preflight** — per `.cursor/prompts/_registry-contract.md`: core registry files, Stack config, topic `data-model` when the spec adds or changes persisted storage or fixtures, topic files for the spec's packages, a pruned spec with `## Requirements` and `## Code shape`. Anything missing → **stop and report**; write nothing. A missing `data-model` file when the spec stores nothing new is a note, not a stop.
+0. **Preflight** — per `.cursor/prompts/_registry-contract.md`: core registry files, Stack config, topic `data-model` when the spec adds or changes persisted storage or fixtures, topic files for the spec's packages, a pruned spec with `## Requirements` and `## Code shape`. Anything missing → **stop and report**; write nothing. A missing `data-model` file when the spec stores nothing new is a note, not a stop. An `## Open Questions` bullet other than `- None.` without `**Answered:**` → stop; `/run-requirements` first. `## Open Questions` itself is not a leftover heading.
 1. Read `docs/context-registry/index.md` → Phase 2 read order, then `.cursor/prompts/phase-2-task-decomposition.md` (fenced block).
 2. When the spec adds or changes persisted storage or fixtures, read the `data-model` topic file and extend the entity map or fixture graph only for that delta (per `maintenance`). No new storage and no file → note it and continue.
 3. Follow the prompt: blocking checks, then data model delta + pattern match + layer inventory + ordered slices.

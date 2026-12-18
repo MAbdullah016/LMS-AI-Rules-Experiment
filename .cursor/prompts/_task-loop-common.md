@@ -34,6 +34,7 @@ Read `{{SPEC_PATH}}` and `{{TASKS_PATH}}` first, then resolve:
 | **Tests** | Meta `tests` (comma-separated) or legacy singular `test` — all files are gate + audit scope |
 | **Dev smoke** | Orchestrator-written brief bullet **Dev smoke** (URLs + viewports). The task run does not open a browser. `/feature-check` reads the registry `dev-smoke` topic, not this bullet |
 | **Feature check** | `## Feature check` line for this task: `saved`, `recheck`, `fail`, `human`, or absent |
+| **Task commit** | SHA of the parent `/run-task` commit for this `{taskId}` — see **Task commit** under `## Completed`. `/feature-check` uses `{sha}^!` |
 
 **Dev smoke:** the task run decides whether a brief gets a **Dev smoke** bullet, using the rules in [phase-3-5-orchestrator.md](./phase-3-5-orchestrator.md). Everything product-specific — which tasks qualify, URLs, viewports, checklist — lives in the product registry topic `dev-smoke` ([_registry-contract.md](./_registry-contract.md)). It is never copied into ai-rules. No such registry section → no bullet. The task run records the bullet and does not open a browser. The parent deletes the brief on DONE. `/feature-check` reads the registry `dev-smoke` topic, not the brief. `/feature-check` is the spec check for screen tasks and API tasks. The server command comes from Stack config `dev_server`, or is deduced there on first use when a screen task's `scenario_test` needs a server already running.
 
@@ -118,22 +119,47 @@ Short commit record; checkbox `- [x]` is the source of truth for “done.”
 
 Each Human look list is names plus files, or the single token `none`. Fill it from the task diff per [phase-3-review.md](./phase-3-review.md) **Human look** — same text in the commit body.
 
+**Task commit (for `/feature-check`):** the parent subject is `feat({Ref}): complete {taskId}` or `chore({Ref}): close out {taskId}` ([phase-3-review.md](./phase-3-review.md) § Parent commit). Resolve the SHA from `git log` on `**Branch:**` — the first commit whose subject contains `complete {taskId}` or `close out {taskId}` where `{taskId}` is followed by space, `—`, `(`, or end of line (so `A01b-1` does not match `A01b-10`). Range is `{sha}^!`. If none, **stop and report**. Do not use HEAD or the whole branch. Do not store the hash in this block (it is unknown until after `git commit`).
+
 ### `## Code fit` (Phase 2 — locked before the loop)
 
-One mermaid flowchart above `## Tasks`. Nodes are the layer roles this screen touches; each label is role, **exists** / **extend** / **net-new**, and a path when one exists. Checkbox order under `## Tasks` is the execution order. The loop does not redraw this diagram and does not delete it when writing `## Task brief`, `## Completed`, `## Feature check`, `## Human verify`, or `## E2E deferrals`. Leave the `**Design final:**` line under the title in place. Spec `## Code shape` stays the contract picture (packages and members, no source paths). This section is the layer inventory with paths. Do not redraw either one. They must not disagree on which packages the screen touches.
+One mermaid flowchart above `## Tasks`. Nodes are the layer roles this screen touches; each label is role, **exists** / **extend** / **net-new**, and a path when one exists. Checkbox order under `## Tasks` is the execution order. The loop does not redraw this diagram and does not delete it when writing `## Task brief`, `## Completed`, `## Feature check`, `## Human verify`, `## Scenarios`, `## Learned from code`, `## Verification`, `## Registry updates`, or `## E2E deferrals`. Leave the `**Design final:**` line under the title in place. Spec `## Code shape` stays the contract picture (packages and members, no source paths). This section is the layer inventory with paths. Do not redraw either one. They must not disagree on which packages the screen touches.
 
 ### `## Feature check` (`/feature-check`)
 
-Written by `/feature-check`, not by the build. One line per task. A run writes or replaces the line for one task: the last `- [x]` whose line is missing, `fail`, or `recheck`. Other lines stay. `/run-e2e` may change one `saved` line to `recheck`. The journey line is written on the run where no `- [ ]` remains and every task line is `saved` or `human`.
+Written by `/feature-check`, not by the build. One line per task. A run writes or replaces the line for one task: the last `- [x]` whose line is missing, `fail`, or `recheck`. Other lines stay. `/run-e2e` may change a `saved` line to `recheck` only when that saved file is red and every red file on this run maps to a `saved` or journey line. An unowned red file (no `saved` line on this ticket): Verification only; Feature check lines stay. The journey line is written on the run where no `- [ ]` remains and every task line is `saved` or `human`.
 
 - `- {taskId}: saved {path}` — a screen task or an API task. The real behaviour matched the spec. The test is kept. An injected failure is not in that file.
-- `- {taskId}: recheck — {path} failed {command}` — `/run-e2e` writes this when that saved file is red. The checkbox stays `- [x]`. `/feature-check` grades this task when it is the last `- [x]` that is not yet `saved` or `human`. A journey file uses `- journey: recheck — {path} failed {command}` and has no task id. The journey line is graded only when every task line is `saved` or `human`.
+- `- {taskId}: recheck — {path} failed {command}` — `/run-e2e` writes this when that saved file is red and every red file on this run maps to a `saved` or journey line. The checkbox stays `- [x]`. `/feature-check` grades this task when it is the last `- [x]` that is not yet `saved` or `human`. A journey file uses `- journey: recheck — {path} failed {command}` and has no task id. The journey line is graded only when every task line is `saved` or `human`.
 - `- {taskId}: fail — {what the spec said and the run did not show}` — `/feature-check` sets that task to `- [ ]` in the same commit. No other step opens the box. `/run-task` then takes it as `NEEDS_BUILD`, even when the unit tests are green, and copies the fail sentence into **Notes**. The parent deletes this line on DONE. If a fail line is still on a checked task, `/run-e2e` stops and **Next** is `/feature-check`.
 - `- {taskId}: human — {reason}` — this task cannot be checked here. The reason is why. `/run-e2e` may proceed. The case stays on `## Human verify`.
 
 ### `## Human verify` (`/feature-check`)
 
-One line per case a person must run. The line starts with the task id, then the reason the agent cannot be trusted, then the file. A run replaces lines for the task it graded and leaves the other lines. Reasons: the run passed only because a mock answered, a real account is required, a real device is required, or a server error has no error state the spec names. This is the only person list. `/run-e2e` does not write a second one. Omit the section when no lines remain.
+One line per case a person must run. The line starts with the task id, then the reason the agent cannot be trusted, then the file. A run replaces lines for the task it graded and leaves the other lines. Reasons: the run passed only because a mock answered, a real account is required, a real device is required, a server error has no error state the spec names, or a `## Scenarios` row is `human`. This is the only person list. `/run-e2e` maps remaining rows; it does not write a second list. Omit the section when no lines remain.
+
+### `## Scenarios` (`/feature-check`)
+
+Written by `/feature-check` for the task it graded. One `### {taskId}` heading, then the P0/P1/P2 tables and the completeness ledger from [qa-scenarios.md](../skills/feature-check/qa-scenarios.md). Row shape: [scenario-rows.md](../skills/feature-check/scenario-rows.md). A later run for the same task **replaces** that heading. Other tasks' headings stay. `/run-e2e` reads the whole section; it does not rewrite rows.
+
+```markdown
+## Scenarios
+
+### A01b-0
+P0–P2 tables, then **Needs no QA** and **Cannot be tested as-is**.
+```
+
+### `## Learned from code` (BUILD, and `/run-e2e` distillation)
+
+One bullet per fact the code taught that the spec and registry did not already state. BUILD appends when it greps or reads code to learn a behaviour. Do not log a change this ticket made. Current state, not a changelog. `/run-e2e` reads this list for registry proposals. Omit the section until the first bullet.
+
+### `Red run:` (under the task, BUILD)
+
+On a `tdd` package with a behavioural assertion, BUILD writes one line under that task after the tests exist and fail, before implementation:
+
+`Red run: <n> test(s) failed before the code — <what failed, in one line>`
+
+A skip (config-only, wiring, no Acceptance list and no `covers` behaviour) writes `Red run: skipped — <reason>`. A task with **Acceptance (must test)** or a behavioural `covers` ID may not skip. On retry, keep an existing `Red run:` line; if none exists and tests already pass, write `Red run: kept — tests already present on retry`. `/run-e2e` notes a missing line only on `tdd` behavioural tasks, and never treats it as FAIL. `ui` tasks have no `Red run:` line.
 
 ### `## States not reached` (Phase 2)
 
@@ -141,11 +167,37 @@ One bullet per visible Layout state that no task's Try line reaches, with the re
 
 ### `## E2E deferrals` (Phase 2 + task-list edits)
 
-One imperative bullet per task, the outcome a person tries, in the same edit as that task. Also add the viewport bullet when spec Layout has a **Responsive** section, and the breadcrumb bullet when the route nests under a nav item. `/feature-check` covers that task's bullet with that task's saved test. It writes the extra script for a bullet that crosses tasks only on the run where no `- [ ]` remains and every task line is `saved` or `human`. `/run-e2e` runs the suite and does not add a test.
+One imperative bullet per task, the outcome a person tries, in the same edit as that task. Also add the viewport bullet when spec Layout has a **Responsive** section, and the breadcrumb bullet when the route nests under a nav item. `/feature-check` covers that task's bullet with that task's saved test. It writes the extra script for a bullet that crosses tasks only on the run where no `- [ ]` remains and every task line is `saved` or `human`. **No silent drops:** `/run-e2e` maps every remaining bullet to a saved test, a journey script, or an existing `## Human verify` line. A `human` task's bullet is Pending, not FAIL. A bullet that maps to none of those, and whose task is not `human`, is a verification failure. A bullet that goes away says why on its line.
+
+### `## Verification` (Phase 6 — `/run-e2e`)
+
+**Replaces** prior `## Verification` on the same feature branch. First lines are status:
+
+```markdown
+## Verification
+
+Status: PASS | FAIL
+Blocking: <each verification failure, one line> | `none`
+Pending: <Human verify and human scenario rows still open> | `none`
+Notes: <rebase check skipped, or `none`>
+```
+
+Then: E2E deferrals table (every bullet, mapped), Acceptance coverage, requirements traceability, legacy parity, contract drift, the test subset that ran and **what did not run**, Red-run notes. FAIL means a verification failure in those sections. Pending items (Human verify, `human` tasks, `human` scenario rows) do not make it FAIL. See [phase-6-e2e.md](./phase-6-e2e.md).
+
+### `## Registry updates` (Phase 6 — `/run-e2e`)
+
+**Replaces** prior `## Registry updates` on the same feature branch. Proposals for durable memory in `docs/context-registry/`. One entry per target file. Written **before** the person accepts. Under each entry after the ask: `Applied (<commit>)`, `Applied with edits (<commit>)`, `Rejected: <reason>`, or `Waiting`. A ticket that taught nothing durable still has this section: `Nothing durable — <one line why>`. See [phase-6-e2e.md](./phase-6-e2e.md).
 
 ### `## E2E done` (Phase 6 — see [phase-6-e2e.md](./phase-6-e2e.md))
 
-The suite run: `e2e_test` pass or fail, and the regression gate pass, fail, or `none`. **Replaces** prior `## E2E done` on the same feature branch. Written only when the gates passed. The person list stays `## Human verify`.
+The suite run: `e2e_test` pass or fail, and the regression gate pass, fail, or `none`. **Replaces** prior `## E2E done` on the same feature branch. Written only when the gates passed. The person list stays `## Human verify`. `## Verification` is the ticket check; this section is only the suite commands.
+
+### Pivot and rebase
+
+- **Ticked boxes are frozen.** Regeneration of the tasks file rewrites unticked tasks only ([phase-2-task-decomposition.md](./phase-2-task-decomposition.md)).
+- **A rebase after the last `/feature-check` commit voids those checks.** `/run-e2e` greps the tree for names this feature removed or renamed, fixes hits in product code (a test-file hit is not edited here; `/run-e2e` uses the unowned-file Next), and re-runs the affected tasks' gates before recording `## Verification`. While the branch is unpushed, fold a fix into the task commit that did the removal; once pushed, a new commit, and a line in `## Learned from code` that the earlier task commits do not pass on their own.
+- **Design changes after `**Design final:**`** — re-run `/run-design`, then `/run-decompose`. Keep ticked tasks; rewrite the unticked tasks the change affects; append tasks for UI already built. One line in `## Learned from code`.
+- **Never** delete the spec or tasks file and start over. A downstream error invalidates nothing upstream of it.
 
 ### `## Blocked` (append on REVIEW BLOCKED)
 

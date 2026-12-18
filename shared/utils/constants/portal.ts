@@ -33,37 +33,3 @@ export const ORIENTATION_STEPS: readonly ApplyStepDef[] = [
 
 /** Facts shown on the orientation Overview ("30-day self-paced schedule · ~4–6 h/week"). */
 export const ORIENTATION = { scheduleDays: 30, weeklyHours: '4–6' } as const;
-
-export interface CourseTabDef {
-  id: string;
-  label: string;
-}
-
-/** Tabs inside a course (L2 onwards). */
-export const COURSE_TABS: readonly CourseTabDef[] = [
-  { id: 'course', label: 'Course' },
-  { id: 'progress', label: 'Progress' },
-  { id: 'dates', label: 'Dates' },
-  { id: 'notes', label: 'Notes' },
-  { id: 'video-library', label: 'Video Library' },
-  { id: 'lab-library', label: 'Lab Library' },
-];
-
-export type PortalName = 'student' | 'admin' | 'instructor';
-
-/** Which portal (app) each role signs in to. Sign-in itself is shared; the destination is not. */
-export const ROLE_PORTAL: Record<UserRole, PortalName | null> = {
-  LEARNER: 'student',
-  ADMIN: 'admin',
-  INSTRUCTOR: 'instructor',
-  APPLICANT: null,
-};
-
-export const PORTAL_LABELS: Record<PortalName, string> = {
-  student: 'Learner',
-  admin: 'Skilling Administrator',
-  instructor: 'Skilling Instructor',
-};
-
-/** Roles that can audit a course with the view switcher. */
-export const STAFF_ROLES: readonly UserRole[] = ['ADMIN', 'INSTRUCTOR'];

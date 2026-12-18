@@ -12,8 +12,6 @@ shared/
 │   ├── request/        HOW: httpClient (fetch), tokenStore, authInterceptor, errorHandler
 │   ├── handlers/       WHAT: one function per action -> Envelope<T> (what pages call)
 │   └── test/           the temporary backend (Node only, never bundled) — see test/README.md
-├── features/     pages + shells every portal shares: sign-in / forgot / reset, session-aware header, course pages and the view switcher.
-│                 Each app provides LMS_APP_CONFIG (where each role lands); everything else is common.
 ├── types/        domain entities, one folder each (applicant, eligibility, assessment, placement, enrolment, user)
 ├── utils/        constants, date, time, formatting, helpers, error-handling, validation primitives
 ├── validation/   rules/ + schemas/ (framework-free, also run by the test API) and angular/ (form validators)
@@ -42,7 +40,7 @@ Pages only ever see the envelope, never HTTP status codes.
   `applicantHandler.registerApplicant()` stores the pair in `tokenStore`.
 - `request/authInterceptor` then sends `Authorization: Bearer <access>` on every other call and refreshes an expired
   access token itself.
-- Applicant routes are `/api/v1/applicants/...`: the applicant is whoever the token belongs to, so there is no id in
+- Applicant routes are `/api/v1/applicants/me/...`: the applicant is whoever the token belongs to, so there is no id in
   the URL to guess. Questions and every other apply route need the token too.
 
 ## Status

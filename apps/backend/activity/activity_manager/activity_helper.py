@@ -24,7 +24,7 @@ class ActivityHelper:
             "DELETE": DeleteActivityUseCase(activity_repository),
         }
 
-    def record_activity(self, request, result, old_data=None, new_data=None, module=None):
+    def record_activity(self, request, result, old_data=None, new_data=None):
         use_case = self.activity_use_cases.get(request.method)
 
         if not use_case:
@@ -35,25 +35,18 @@ class ActivityHelper:
         if not module:
             return
 
-        action = HTTP_METHOD_ACTIONS.get(
-            (request.method, request.resolver_match.url_name),
-            HTTP_METHOD_ACTIONS.get(request.method),
-        )
-
-        actor = request.user if request.user.is_authenticated else result
-        actor_name = actor.name if actor else "Anonymous"
+        action = HTTP_METHOD_ACTIONS[request.method]
 
         activity_data = self.create_activity_data(
             action=action,
             module=module,
-            actor_id=actor.id if actor else None,
-            actor_name=actor_name,
+            actor_id=request.user.id,
+            actor_name=request.user.name,
             message=self.get_message(
                 request=request,
                 method=request.method,
                 module=module,
                 result=result,
-                actor_name=actor_name,
             ),
         )
 
@@ -61,7 +54,7 @@ class ActivityHelper:
             use_case.create_activity(activity_data)
 
         elif request.method == "PUT":
-            activity_data.changes = self.get_changes(old_data, new_data, module)
+            activity_data.changes = self.get_changes(old_data, new_data)
             use_case.update_activity(activity_data)
 
         elif request.method == "DELETE":
@@ -69,24 +62,17 @@ class ActivityHelper:
 
     def record_validation_failure(self, request, error):
         module = self.get_module(request)
-        
-        action = HTTP_METHOD_ACTIONS.get(
-            (request.method, request.resolver_match.url_name),
-            HTTP_METHOD_ACTIONS.get(request.method),
-        )
+        action = HTTP_METHOD_ACTIONS.get(request.method)
 
         if not module or not action:
             return
 
         attempted_action = ACTION_NAMES[action][1]
 
-        actor = request.user if request.user.is_authenticated else None
-
         message = self.get_message(
             request=request,
             method=None,
             module=module,
-            actor_name=actor.name if actor else "Anonymous",
             attempted_action=attempted_action,
             error=error,
         )
@@ -94,8 +80,8 @@ class ActivityHelper:
         activity_data = self.create_activity_data(
             action=ACTION_VALIDATION_FAILED,
             module=module,
-            actor_id=actor.id if actor else None,
-            actor_name=actor.name if actor else "Anonymous",
+            actor_id=request.user.id,
+            actor_name=request.user.name,
             message=message,
         )
 
@@ -131,7 +117,6 @@ class ActivityHelper:
         method,
         module,
         result=None,
-        actor_name=None,
         attempted_action=None,
         error=None,
     ):
@@ -145,71 +130,54 @@ class ActivityHelper:
 
         if error is not None:
             return (
-                f"{actor_name} tried to "
+                f"{request.user.name} tried to "
                 f"{attempted_action} {article} {module_name} "
                 f"but failed because {error}."
             )
 
-        name = (result.label if module == "USER_ROLE" else result.name ) if result else ""
+        name = result.name if result else ""
 
-        action = HTTP_METHOD_ACTIONS.get((method, request.resolver_match.url_name), HTTP_METHOD_ACTIONS.get(method))
+        action = HTTP_METHOD_ACTIONS.get(method)
 
         if not action:
             return None
 
         verb = ACTION_NAMES[action][0]
 
-        if module == "USER_AUTHENTICATION":
-            return f"{actor_name} has {verb}."
-
         return (
-            f"{actor_name} has {verb} "
+            f"{request.user.name} has {verb} "
             f"{article} {module_name}"
             + (f" {name}." if name else ".")
         )
 
-    def get_changes(self, old_data, new_data, module):
+    def get_changes(self, old_data, new_data):
         if old_data is None or new_data is None:
             return None
 
         changes = {}
 
-        if module == "USER_ROLE":
-            if old_data.code != new_data.code:
-                changes["code"] = {
-                    "old": old_data.code,
-                    "new": new_data.code,
-                }
+        if old_data.name != new_data.name:
+            changes["name"] = {
+                "old": old_data.name,
+                "new": new_data.name,
+            }
 
-            if old_data.label != new_data.label:
-                changes["label"] = {
-                    "old": old_data.label,
-                    "new": new_data.label,
-                }
+        if old_data.email != new_data.email:
+            changes["email"] = {
+                "old": old_data.email,
+                "new": new_data.email,
+            }
 
-        else:
-            if old_data.name != new_data.name:
-                changes["name"] = {
-                    "old": old_data.name,
-                    "new": new_data.name,
-                }
+        if old_data.role_id != new_data.role_id:
+            changes["role_id"] = {
+                "old": old_data.role_id,
+                "new": new_data.role_id,
+            }
 
-            if old_data.email != new_data.email:
-                changes["email"] = {
-                    "old": old_data.email,
-                    "new": new_data.email,
-                }
-
-            if old_data.role_id != new_data.role_id:
-                changes["role_id"] = {
-                    "old": old_data.role_id,
-                    "new": new_data.role_id,
-                }
-
-            if old_data.is_active != new_data.is_active:
-                changes["is_active"] = {
-                    "old": old_data.is_active,
-                    "new": new_data.is_active,
-                }
+        if old_data.is_active != new_data.is_active:
+            changes["is_active"] = {
+                "old": old_data.is_active,
+                "new": new_data.is_active,
+            }
 
         return changes or None

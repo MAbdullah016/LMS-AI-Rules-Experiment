@@ -22,22 +22,6 @@ git submodule update --init --recursive ai-rules
 # Track ai-rules main (local checkout; parent repo gitlink may lag until someone commits a bump).
 git submodule update --remote ai-rules
 
-cursor_already_linked() {
-  local link="$ROOT/.cursor"
-  local dotcursor="$ROOT/ai-rules/dotcursor"
-  [[ -e "$link" && -d "$dotcursor" ]] || return 1
-  if [[ -L "$link" ]]; then
-    local dest
-    dest="$(readlink -f "$link" 2>/dev/null || readlink "$link" 2>/dev/null || true)"
-    [[ "$dest" == *dotcursor* ]] && return 0
-  fi
-  # Git Bash on Windows: existing junction/symlink may make re-link fail; if bundle is visible, keep it.
-  [[ -f "$link/commands/run-task.md" ]] && return 0
-  return 1
-}
-
-if cursor_already_linked; then
-  :
-elif [[ -x "$ROOT/ai-rules/scripts/link-cursor.sh" ]]; then
+if [[ -x "$ROOT/ai-rules/scripts/link-cursor.sh" ]]; then
   "$ROOT/ai-rules/scripts/link-cursor.sh" "$ROOT"
 fi

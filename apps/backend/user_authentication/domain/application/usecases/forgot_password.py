@@ -1,33 +1,38 @@
-from user_authentication.domain.application.interfaces.user_authentication_data import UserAuthenticationDataInterface
-from user_authentication.domain.application.interfaces.message_data import MessageDataInterface
-from user_authentication.domain.application.usecases.boundaries.user_authentication_boundaries import UserAuthenticationBoundaries
-from user_authentication.domain.application.usecases.boundaries.message_boundaries import MessageBoundaries
-
-from users.domain.application.usecases.get_user import GetUserUseCase
+from user_authentication.domain.application.interfaces.user_authentication_data import (
+    UserAuthenticationDataInterface,
+)
+from user_authentication.domain.application.usecases.boundaries.user_authentication_boundaries import (
+    UserAuthenticationBoundaries,
+)
 from users.infrastructure.error_list.user_error_list import UserErrorList
-
 from common.exceptions.validation_error import ValidationError
 
 
 class ForgotPasswordUseCase:
 
-    def __init__(self, user_repository, authentication_repository):
+    def __init__(
+        self,
+        user_repository,
+        user_authentication_repository,
+    ):
         self.user_repository = user_repository
-        self.authentication_repository = authentication_repository
+        self.user_authentication_repository = user_authentication_repository
 
-    def forgot_password(self, authentication_data: UserAuthenticationDataInterface) -> MessageDataInterface:
+    def forgot_password(self, authentication_data: UserAuthenticationDataInterface) -> UserAuthenticationDataInterface:
 
-        authentication = UserAuthenticationBoundaries.input_boundary(authentication_data)
+        entity = UserAuthenticationBoundaries.input_boundary(authentication_data)
 
-        if not authentication.identifier:
-            ValidationError.raise_error(UserErrorList.INVALID_CREDENTIALS)
+        user = self.user_repository.get_by_email(entity.identifier)
 
-        user = GetUserUseCase(self.user_repository).get_user_by_email(authentication.identifier)
+        if user is None:
+            ValidationError.raise_error(UserErrorList.EMAIL_NOT_FOUND)
 
-        token = self.authentication_repository.generate_password_setup_token(user.id, "PASSWORD_RESET")
+        token = self.user_authentication_repository.generate_password_setup_token(user_id=user.id, token_purpose="PASSWORD_RESET")
 
-        self.authentication_repository.send_password_reset_email(user.email, token)
+        self.user_authentication_repository.send_password_reset_email(user=user, token=token)
 
-        message =  MessageBoundaries.output_boundary(UserErrorList.PASSWORD_RESET_LINK_SENT)
-        
-        return message
+        result = UserAuthenticationBoundaries.output_boundary(entity)
+
+        ValidationError.raise_error(UserErrorList.PASSWORD_RESET_LINK_SENT)
+
+        return result

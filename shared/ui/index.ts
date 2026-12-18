@@ -7,8 +7,3 @@ export * from './layouts/app-header/app-header.component';
 export * from './layouts/sidebar-layout/sidebar-layout.component';
 export * from './components/radio-group/radio-group.component';
 export * from './components/banner/banner.component';
-export * from './components/badge/badge.component';
-export * from './components/tabs/tabs.component';
-export * from './components/side-nav/side-nav.component';
-export * from './components/segmented/segmented.component';
-export * from './components/calendar/calendar.component';

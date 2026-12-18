@@ -30,17 +30,3 @@ export const ERROR_CODES = {
 } as const;
 
 export const ACCESS_TOKEN_SECONDS = 3600;
-
-/** How each application status reads on screen. */
-export const APPLICATION_STATUS_LABELS: Record<ApplicationStatus, string> = {
-  REGISTERED: 'Registered',
-  ELIGIBLE: 'Eligible',
-  NOT_ELIGIBLE: 'Not eligible',
-  ASSESSED: 'Assessment complete',
-  PLACED: 'Placed',
-  ENROLLED: 'Enrolled',
-  WAITLISTED: 'Waitlisted',
-};
-
-/** Statuses that are not good news are drawn outlined instead of solid. */
-export const APPLICATION_STATUS_OUTLINED: readonly ApplicationStatus[] = ['NOT_ELIGIBLE', 'WAITLISTED'];

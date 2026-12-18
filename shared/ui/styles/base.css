@@ -34,6 +34,3 @@ button { font-family: inherit; }
 
 /* Back / Next row at the bottom of a stepped page */
 .lms-page-nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 32px; }
-
-/* Centred content column for pages without a sidebar (My Courses, course pages) */
-.lms-wide { width: 100%; max-width: 1120px; margin: 0 auto; padding: 32px 24px 80px; }

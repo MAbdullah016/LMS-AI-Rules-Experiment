@@ -11,7 +11,7 @@ export type ApplicationStatus =
 /** The Applicant entity as the API returns / stores it (snake_case, like every entity). */
 export interface Applicant {
   applicant_id: number;
-  full_name: string;
+  name: string;
   cnic: string;
   email: string;
   mobile: string;
@@ -21,7 +21,7 @@ export interface Applicant {
   disability: string;
   segment: string;
   heard_about: string;
-  application_status: ApplicationStatus;
+  status: ApplicationStatus;
   /** ISO timestamp */
   created_at: string;
 }

@@ -21,10 +21,8 @@ export class EligibilityComponent {
   protected readonly result = signal<EligibilityResult | null>(null);
   protected readonly error = signal<string | null>(null);
 
-  private readonly flow = inject(ApplyFlowService);
-
   constructor() {
-    this.flow.step.set(2);
+    inject(ApplyFlowService).step.set(2);
     void this.load();
   }
 
@@ -33,10 +31,7 @@ export class EligibilityComponent {
     this.error.set(null);
     const res = await getEligibility();
     this.loading.set(false);
-    if (res.status === 'success') {
-      this.result.set(res.data);
-      this.flow.applicationStatus.set(res.data.application_status);
-    }
+    if (res.status === 'success') this.result.set(res.data);
     else this.error.set(res.message);
   }
 

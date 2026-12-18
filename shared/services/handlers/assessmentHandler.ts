@@ -14,7 +14,7 @@ export async function getQuestions(): Promise<Envelope<AssessmentQuestionsRespon
   return toEnvelope<AssessmentQuestionsResponse>(res);
 }
 
-/** submitAssessment — POST /api/v1/applicants/assessment/. `answers` is questionId -> chosen option value. */
+/** submitAssessment — POST /api/v1/applicants/me/assessment/. `answers` is questionId -> chosen option value. */
 export async function submitAssessment(answers: Record<string, string>): Promise<Envelope<SubmitAssessmentResponse>> {
   const body: SubmitAssessmentRequest = {
     answers: Object.entries(answers).map(([question_id, answer]) => ({ question_id, answer })),

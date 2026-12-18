@@ -34,7 +34,7 @@ interface Route {
 
 const routes: Route[] = [];
 
-/** @param pattern e.g. '/api/v1/applicants/eligibility/' */
+/** @param pattern e.g. '/api/v1/applicants/me/eligibility/' */
 export function registerRoute(
   method: string,
   pattern: string,

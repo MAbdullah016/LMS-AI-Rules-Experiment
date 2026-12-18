@@ -6,8 +6,7 @@ import type { ApplicationStatus } from '../../types/applicant/applicant.types';
  */
 export interface RegisterApplicantResponse {
   applicant_id: number;
-  user_id: number;
-  application_status: ApplicationStatus;
+  status: ApplicationStatus;
   access: string;
   refresh: string;
   /** seconds */

@@ -13,6 +13,4 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 })
 export class LmsSidebarLayoutComponent {
   readonly sideTitle = input.required<string>();
-  /** Keep the title for screen readers only (navigation lists don't need a visible heading). */
-  readonly hideTitle = input(false);
 }

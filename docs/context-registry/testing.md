@@ -1,30 +1,41 @@
-# Testing (Rules)
+# Testing
 
-## Layers
+## Rules
 
-| Layer | Where | Bar |
-|-------|--------|-----|
-| **Backend unit** | `apps/backend/**/tests/`, `pytest` | Use cases against in-memory repos; no Django in unit tests unless the task is integration |
-| **Frontend typecheck** | `apps/*/tsconfig.app.json` | `typecheck` Stack command — no separate Karma suite yet |
-| **Feature check (UI)** | `apps/e2e/specs/` | Saved Playwright scripts per task; shape below |
-| **E2E suite** | `apps/e2e/specs/` | Phase 6 full run |
+### Layers
 
-## Saved screen script shape (`/feature-check`)
+| Layer | When | Command family |
+|-------|------|----------------|
+| Unit (TS) | handlers, validation rules, utils | `ng test` per `.cursor` Stack config `unit_test` |
+| Unit (Django) | use cases, views | `manage.py test` |
+| Typecheck / build | Angular app compile | `ng build` per `typecheck` |
+| Feature check | After `/run-task` for UI tasks | Saved **screen script** under `e2e_dir` (Playwright) — see below |
+| E2E suite | Phase 6 | `e2e_test` — **blocked until `apps/e2e` exists** |
 
-- Path: `apps/e2e/specs/{role}/{Ref}-{slug}.spec.ts` (role = `student` \| `admin` \| `instructor`).
-- One file per graded UI task; stable `data-testid` or role selectors; no sleeps — use Playwright `expect`.
-- API checks during feature-check: throwaway probes only; delete injected failures after run.
-- Scenario command: Stack `scenario_test` with `{app}` = Playwright project (`student-portal`, `admin-portal`).
+### Angular unit tests
 
-## Regression
+- **`angular.json` must define a `test` target** for `{app}` before `/feature-check` relies on `unit_test`. If missing, wire Karma/Jasmine in-task and record command here.
+- Prefer testing handlers and pure validation without `TestBed` when possible.
 
-Before marking a task `saved`, feature-check keeps tests that need no product-code change; drops probes.
+### Screen script shape (for `/feature-check`)
+
+When Playwright is wired, save under `apps/e2e/tests/{app}/screens/{screen-id}.spec.ts`:
+
+- One file per screen task graded.
+- Uses `scenario_test` command with `{app}` and `{file}`.
+- Covers happy path + spec-listed states; delete **injected failure** probes after run.
+
+### E2E deferral
+
+- **`apps/e2e`** — Playwright config at `apps/e2e/playwright.config.ts`; `npx playwright install chromium` once per machine.
+- Restart **`npm run mock-api`** after pulling handler changes on port 3000 (stale process returns `NOT_FOUND` for new routes).
+- Feature-check `scenario_test` starts mock + `ng serve` when ports are free; reuse existing servers when already listening.
+
+### Regression
+
+- Do not commit injected-failure tests kept only to prove checker wiring.
+- API throwaway probes: delete after pass.
 
 ## In code
 
-- **A01-0:** Node tests — `npm run test:register-schema`, `npm run test:applicants-register` (mock registration + validation).
-- **A01-0 feature-check:** Playwright `apps/e2e/specs/student/A01-register.spec.ts` (`npm run e2e -- --project=student-portal {file}`); API exam `npm run test:a01-feature-check-api`.
-
-## Dev smoke
-
-When a UI task needs a running app, use `workflow.md` `dev_server` + mock API if handlers are called (`*-:dev` scripts).
+- Until `angular.json` has a `test` target: colocated `*.spec.ts` for handlers run with `npx tsx --test <path>`; exclude `**/*.spec.ts` from `apps/student-portal/tsconfig.app.json`.

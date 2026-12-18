@@ -1,3 +1,4 @@
+import re
 from typing import Optional
 
 from common.exceptions.validation_error import ValidationError
@@ -48,23 +49,38 @@ ALLOWED_APPLICATION_STATUSES = frozenset({
     "WAITLISTED",
 })
 
+PK_MOBILE_PATTERN = re.compile(r"^03\d{2}-\d{7}$")
+
+
+def disability_wire_value_to_bool(value: str) -> bool:
+    if value is None:
+        return False
+
+    return value.strip().lower() == "yes"
+
 
 class ApplicantEntity:
 
     def __init__(
         self,
         id: Optional[int],
-        user_id: int,
+        user_id: Optional[int],
         cnic: str,
         province: str,
         gender: str,
         is_person_with_disability: bool,
         segment: str,
         heard_about: str,
-        application_status: Optional[str] = "REGISTERED",
+        name: str = "",
+        email: str = "",
+        mobile: str = "",
+        application_status: str = "REGISTERED",
     ):
         self.id = id
         self.user_id = user_id
+        self.name = name
+        self.email = email
+        self.mobile = mobile
         self.cnic = cnic
         self.province = province
         self.gender = gender
@@ -73,51 +89,119 @@ class ApplicantEntity:
         self.heard_about = heard_about
         self.application_status = application_status
 
-    # ID
     def get_id(self) -> Optional[int]:
         return self._id
-    
+
     def set_id(self, value: Optional[int]) -> None:
-    
         if value is not None and (
             isinstance(value, bool) or not isinstance(value, int)
         ):
-            error = ApplicantErrorList.APPLICANT_ID_INVALID_TYPE
-    
-        elif value is not None and value <= 0:
-            error = ApplicantErrorList.APPLICANT_ID_INVALID
-    
-        else:
-            self._id = value
-            return
-    
-        ValidationError.raise_error(error)
-    
+            ValidationError.raise_error(
+                ApplicantErrorList.APPLICANT_ID_INVALID_TYPE
+            )
+
+        self._id = value
+
     id = property(get_id, set_id)
-    
-    
-    # USER ID
+
     def get_user_id(self) -> Optional[int]:
         return self._user_id
-    
-    def set_user_id(self, value: Optional[int]) -> None:
-    
+
+    def set_user_id(self, value) -> None:
         if value is None:
-            error = ApplicantErrorList.USER_ID_REQUIRED
-    
-        elif isinstance(value, bool) or not isinstance(value, int) or value <= 0:
-            error = ApplicantErrorList.INVALID_USER_ID
-    
-        else:
-            self._user_id = value
+            self._user_id = None
             return
-    
-        ValidationError.raise_error(error)
-    
+
+        if isinstance(value, bool) or not isinstance(value, int):
+            ValidationError.raise_error(ApplicantErrorList.INVALID_USER_ID)
+
+        if value <= 0:
+            ValidationError.raise_error(ApplicantErrorList.INVALID_USER_ID)
+
+        self._user_id = value
+
     user_id = property(get_user_id, set_user_id)
 
-    # CNIC
-    def get_cnic(self) -> Optional[str]:
+    def get_name(self) -> str:
+        return self._name
+
+    def set_name(self, value: str) -> None:
+        if value is None or not isinstance(value, str):
+            ValidationError.raise_error(ApplicantErrorList.NAME_REQUIRED)
+
+        value = value.strip()
+
+        if not value:
+            ValidationError.raise_error(ApplicantErrorList.NAME_REQUIRED)
+
+        self._name = value
+
+    name = property(get_name, set_name)
+
+    def get_email(self) -> str:
+        return self._email
+
+    def set_email(self, value: str) -> None:
+        if value is None or not isinstance(value, str):
+            ValidationError.raise_error(ApplicantErrorList.EMAIL_REQUIRED)
+
+        value = value.strip().lower()
+
+        if not value:
+            ValidationError.raise_error(ApplicantErrorList.EMAIL_REQUIRED)
+
+        if "@" not in value or value.startswith("@") or value.endswith("@"):
+            ValidationError.raise_error(ApplicantErrorList.INVALID_EMAIL)
+
+        local_part, _, domain = value.partition("@")
+
+        if not local_part or not domain or "." not in domain:
+            ValidationError.raise_error(ApplicantErrorList.INVALID_EMAIL)
+
+        self._email = value
+
+    email = property(get_email, set_email)
+
+    def get_mobile(self) -> str:
+        return self._mobile
+
+    def set_mobile(self, value: str) -> None:
+        if value is None:
+            value = ""
+
+        if not isinstance(value, str):
+            ValidationError.raise_error(ApplicantErrorList.INVALID_MOBILE)
+
+        value = value.strip()
+
+        if not value:
+            self._mobile = ""
+            return
+
+        if not PK_MOBILE_PATTERN.fullmatch(value):
+            ValidationError.raise_error(ApplicantErrorList.INVALID_MOBILE)
+
+        self._mobile = value
+
+    mobile = property(get_mobile, set_mobile)
+
+    def get_application_status(self) -> str:
+        return self._application_status
+
+    def set_application_status(self, value: str) -> None:
+        if value is None or not isinstance(value, str):
+            ValidationError.raise_error(ApplicantErrorList.INVALID_APPLICATION_STATUS)
+
+        value = value.strip().upper()
+
+        if value not in ALLOWED_APPLICATION_STATUSES:
+            ValidationError.raise_error(ApplicantErrorList.INVALID_APPLICATION_STATUS)
+
+        self._application_status = value
+
+    application_status = property(get_application_status, set_application_status)
+
+    def get_cnic(self) -> str:
         return self._cnic
 
     def set_cnic(self, value: str) -> None:
@@ -133,8 +217,7 @@ class ApplicantEntity:
 
     cnic = property(get_cnic, set_cnic)
 
-    # PROVINCE
-    def get_province(self) -> Optional[str]:
+    def get_province(self) -> str:
         return self._province
 
     def set_province(self, value: str) -> None:
@@ -153,8 +236,7 @@ class ApplicantEntity:
 
     province = property(get_province, set_province)
 
-    # GENDER
-    def get_gender(self) -> Optional[str]:
+    def get_gender(self) -> str:
         return self._gender
 
     def set_gender(self, value: str) -> None:
@@ -173,23 +255,19 @@ class ApplicantEntity:
 
     gender = property(get_gender, set_gender)
 
-    # DISABILITY
-    def get_is_person_with_disability(self) -> Optional[str]:
+    def get_is_person_with_disability(self) -> bool:
         return self._is_person_with_disability
 
-    def set_is_person_with_disability(self, value: Optional[str]) -> None:
-        if value is not None and not isinstance(value, str):
+    def set_is_person_with_disability(self, value) -> None:
+        if value is None:
             ValidationError.raise_error(
                 ApplicantErrorList.INVALID_DISABILITY_DECLARATION
             )
 
-        if value is not None:
-            value = value.strip().lower()
-
-            if value not in ("yes", "no"):
-                ValidationError.raise_error(
-                    ApplicantErrorList.INVALID_DISABILITY_DECLARATION
-                )
+        if not isinstance(value, bool):
+            ValidationError.raise_error(
+                ApplicantErrorList.INVALID_DISABILITY_DECLARATION
+            )
 
         self._is_person_with_disability = value
 
@@ -198,8 +276,7 @@ class ApplicantEntity:
         set_is_person_with_disability,
     )
 
-    # SEGMENT
-    def get_segment(self) -> Optional[str]:
+    def get_segment(self) -> str:
         return self._segment
 
     def set_segment(self, value: str) -> None:
@@ -218,8 +295,7 @@ class ApplicantEntity:
 
     segment = property(get_segment, set_segment)
 
-    # HEARD ABOUT
-    def get_heard_about(self) -> Optional[str]:
+    def get_heard_about(self) -> str:
         return self._heard_about
 
     def set_heard_about(self, value: str) -> None:
@@ -237,31 +313,3 @@ class ApplicantEntity:
         self._heard_about = value
 
     heard_about = property(get_heard_about, set_heard_about)
-
-    # APPLICATION STATUS
-    def get_application_status(self) -> Optional[str]:
-        return self._application_status
-
-    def set_application_status(self, value: Optional[str]) -> None:
-        if value is None:
-            self._application_status = "REGISTERED"
-            return
-
-        if not isinstance(value, str):
-            ValidationError.raise_error(
-                ApplicantErrorList.INVALID_APPLICATION_STATUS
-            )
-
-        value = value.strip().upper()
-
-        if value not in ALLOWED_APPLICATION_STATUSES:
-            ValidationError.raise_error(
-                ApplicantErrorList.INVALID_APPLICATION_STATUS
-            )
-
-        self._application_status = value
-
-    application_status = property(
-        get_application_status,
-        set_application_status,
-    )

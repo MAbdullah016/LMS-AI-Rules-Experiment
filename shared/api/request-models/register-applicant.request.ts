@@ -1,6 +1,6 @@
 /** POST API_URL.APPLICANTS.CREATE — sent by applicantHandler.registerApplicant(). */
 export interface RegisterApplicantRequest {
-  full_name: string;
+  name: string;
   cnic: string;
   /** Required. */
   email: string;

@@ -1,0 +1,71 @@
+<lms-portal-header title="AI Capacity Building LMS" />
+
+<main class="my-courses">
+  <div class="my-courses__head">
+    <h1 class="lms-title">My Courses</h1>
+    @if (listPhase() !== 'loading' && listPhase() !== 'error') {
+      <lms-button size="sm" type="button" (click)="toggleRefine()">
+        {{ refineOpen() ? 'Close Refine' : 'Refine' }}
+      </lms-button>
+    }
+  </div>
+
+  @if (refineOpen() && listPhase() !== 'loading' && listPhase() !== 'error') {
+    <section class="my-courses__refine lms-card" aria-label="Refine">
+      <lms-radio-group
+        name="my-courses-status-filter"
+        label="Filter by status"
+        [options]="statusOptions"
+        [value]="statusFilter()"
+        (selected)="setStatusFilter($event)"
+      />
+      <lms-radio-group
+        name="my-courses-sort"
+        label="Sort"
+        [options]="sortOptions"
+        [value]="sortMode()"
+        (selected)="setSortMode($event)"
+      />
+    </section>
+  }
+
+  @switch (listPhase()) {
+    @case ('loading') {
+      <p class="lms-muted" role="status">Loading your courses…</p>
+    }
+    @case ('error') {
+      @if (error(); as message) {
+        <lms-banner variant="outline">{{ message }}</lms-banner>
+      }
+      <p class="lms-muted">We could not load your courses.</p>
+      <div class="my-courses__actions">
+        <lms-button size="sm" (click)="load()">Retry</lms-button>
+      </div>
+    }
+    @case ('empty') {
+      <p class="lms-muted">You are not enrolled in any courses yet.</p>
+    }
+    @case ('emptyFiltered') {
+      <p class="lms-muted">No courses match your filter.</p>
+    }
+    @case ('ready') {
+      <div class="lms-grid-3 my-courses__cards">
+        @for (course of visibleEnrollments(); track course.enrollment_id) {
+          <article class="lms-card my-courses__card">
+            <h2 class="lms-card__title">{{ course.title }}</h2>
+            @if (course.vendor_name) {
+              <p class="lms-muted my-courses__vendor">{{ course.vendor_name }}</p>
+            }
+            @if (course.vue_exam_number) {
+              <p class="my-courses__vue">Exam {{ course.vue_exam_number }}</p>
+            }
+            <p class="my-courses__grade">{{ course.passing_grade_label }}</p>
+            <div class="my-courses__actions">
+              <lms-button size="sm" (click)="openCourse(course)">{{ actionLabel(course.status) }}</lms-button>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  }
+</main>

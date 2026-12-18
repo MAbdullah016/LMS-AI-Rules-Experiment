@@ -15,10 +15,11 @@ Package imports written as `@{scope}/…` mean the workspace scope from Stack co
 | 1 | [phase-1-design.md](./phase-1-design.md) | Summary, Layout, Code shape, backend check on each contract |
 | 2 | [phase-2-task-decomposition.md](./phase-2-task-decomposition.md) | Code-fit diagram plus ordered checkbox task list — inferred gates; mode per package |
 | **3–5** | **[phase-3-5-orchestrator.md](./phase-3-5-orchestrator.md)** | **Run one task via `/run-task`** — reconcile + brief + build in this session, fresh reviewer, then stop. Next is `/feature-check`. The build does not write a screen script |
-| BUILD | [phase-3-build.md](./phase-3-build.md) | Tests + impl in this session; each package built in its mode (`tdd` or `ui`). No screen script |
+| BUILD | [phase-3-build.md](./phase-3-build.md) | Tests + impl in this session; `tdd` behavioural tasks are test-first via a fresh subagent. No screen script |
 | REVIEW | [phase-3-review.md](./phase-3-review.md) | Fresh reviewer. Gates once. Names a mechanical edit. Does not edit or commit. Behaviour REVISE / BLOCKED |
-| — | [../skills/feature-check/SKILL.md](../skills/feature-check/SKILL.md) | **`/feature-check`** grades the last checked task against the spec. A test that needs no product-code change is kept. Injected failures are throwaway. Then `/run-task`, until every task is `saved` or `human` |
-| 6 | [phase-6-e2e.md](./phase-6-e2e.md) | Run the suite after `/feature-check`. Does not write a test or a second human list |
+| — | [../skills/feature-check/SKILL.md](../skills/feature-check/SKILL.md) | **`/feature-check`** grades the last checked task against the spec. Derives a complete scenario list from that task's commit first. A test that needs no product-code change is kept. Injected failures are throwaway. Then `/run-task`, until every task is `saved` or `human` |
+| — | [../skills/wire-e2e-preflight/SKILL.md](../skills/wire-e2e-preflight/SKILL.md) | **`/wire-e2e-preflight`** authors product E2E keys and the E2E package so `/feature-check` and `/run-e2e` pass preflight. Does not grade tasks |
+| 6 | [phase-6-e2e.md](./phase-6-e2e.md) | Suite + ticket check after `/feature-check`. Requirement trace, deferrals, registry proposals. Does not write a test or a second human list |
 
 Shared files (included, not run): [_registry-contract.md](./_registry-contract.md) (preflight, Stack config, layer roles, topics, **logging** → registry `observability` then [OBSERVABILITY.md](../../docs/OBSERVABILITY.md)) · [_phase-1-shared.md](./_phase-1-shared.md) (registry backfill and the screen template skeleton for requirements and design) · [_task-loop-common.md](./_task-loop-common.md) (pick / resume / order, tasks-file sections) · [_thin-host-shell.md](./_thin-host-shell.md) (opt-in, `thin_host_shell: yes`).
 
@@ -26,7 +27,7 @@ Shared files (included, not run): [_registry-contract.md](./_registry-contract.m
 
 **Command:** `/run-requirements` — attach `{{TARGET_SPEC_PATH}}` (derive `{{TARGET_SPEC_REF}}` from Metadata).
 
-Analysis first; stop on unresolved open questions. Writes the legacy inventory, the state table, and requirements, then stops. Does not write the design. Next is `/run-split`. See [phase-1-requirements.md](./phase-1-requirements.md).
+Analysis first; stop on unresolved open questions (`Needs proof:` must be answered by a run). Writes the legacy inventory, the state table, Open Questions, and requirements, then a fresh-agent challenge pass. Does not write the design. Next is `/run-split` only when every Open Questions bullet is `- None.` or has `**Answered:**`. See [phase-1-requirements.md](./phase-1-requirements.md).
 
 ### Run split (Phase 1)
 
@@ -38,13 +39,13 @@ After requirements, before design. Judges whether the spec is one shippable beha
 
 **Command:** `/run-design` — attach `{{TARGET_SPEC_PATH}}`.
 
-Requires a recorded split decision (`Not split`, or a piece). Writes Summary, Layout, Code shape, and a backend `Checked:` line on each contract. Lint runs only once `## Code shape` is on the file. Errors are fixed. Warnings are listed and do not block. See [phase-1-design.md](./phase-1-design.md).
+Requires a recorded split decision (`Not split`, or a piece). Writes Summary, Layout, Code shape, and a backend `Checked:` line on each contract. Fresh-agent challenge pass; lint only if that pass did not stop. Errors are fixed. Warnings are listed and do not block. See [phase-1-design.md](./phase-1-design.md).
 
 ### Run spec ingest (Phase 0)
 
 **Command:** `/run-ingest-spec` — attach functional spec; optional stack doc paths.
 
-Docs only — drafts (with a legacy-behaviour inventory), INDEX, `docs/product/`. See [phase-0-spec-ingest.md](./phase-0-spec-ingest.md).
+Docs only — drafts (spoken checklist as Context, legacy-behaviour inventory), INDEX, `docs/product/`. See [phase-0-spec-ingest.md](./phase-0-spec-ingest.md).
 
 ### Run decomposition (Phase 2)
 
@@ -78,12 +79,12 @@ The build prompt runs in this session. Review is a fresh subagent. The parent se
 
 **Skill:** `/feature-check` — attach `{{SPEC_PATH}}` + `{{TASKS_PATH}}` after `/run-task` checks a task. Open tasks may remain.
 
-A fresh session reads the spec and the code. It grades the last checked task. A screen task saves a script for the real flow, run with Stack config `scenario_test`. An API task saves a test for the real call, run with `unit_test`, and does not change product code. An injected network error, server error, or slow response is a throwaway probe, then deleted, and is not copied into the kept test. The expected result comes from the spec. A miss is a `fail` line, that task's checkbox is opened, and the app is not edited. The reply lists the cases a person must verify for this task, each with the reason the agent cannot be trusted and the file. When a task is still open, next is `/run-task`. When every task is `saved` or `human`, the journey script is written if a flow crosses tasks, and next is `/run-e2e`. On a fail, next is `/run-task`. See [../skills/feature-check/SKILL.md](../skills/feature-check/SKILL.md).
+A fresh session reads the spec and the code. It derives a complete scenario list from that task's commit ([qa-scenarios.md](../skills/feature-check/qa-scenarios.md); Expected from the spec), then grades the last checked task. A screen task saves a script for the real flow, run with Stack config `scenario_test`. An API task saves a test for the real call, run with `unit_test`, and does not change product code. An injected network error, server error, or slow response is a throwaway probe, then deleted, and is not copied into the kept test. The expected result comes from the spec. A miss is a `fail` line, that task's checkbox is opened, and the app is not edited. The reply lists the cases a person must verify for this task, each with the reason the agent cannot be trusted and the file. When a task is still open, next is `/run-task`. When every task is `saved` or `human`, the journey script is written if a flow crosses tasks, and next is `/run-e2e`. On a fail, next is `/run-task`. See [../skills/feature-check/SKILL.md](../skills/feature-check/SKILL.md).
 
 ### Run E2E (Phase 6)
 
-**Command:** `/run-e2e` — attach `{{SPEC_PATH}}` + `{{TASKS_PATH}}` when every task is `- [x]` and every task is `saved` or `human` in `## Feature check`.
+**Command:** `/run-e2e` — attach `{{SPEC_PATH}}` + `{{TASKS_PATH}}` when every task is `- [x]` and every task is `saved` or `human` in `## Feature check`. Missing `e2e_test` or `e2e_dir`: **`/wire-e2e-preflight`** first.
 
-Runs Stack config `e2e_test` for the app, and the regression gate when this feature touched fixtures, the data-access spine, or shared ids. Does not write or edit a test. Does not rewrite a saved file. A red saved file becomes a `recheck` line for that task id, and the next command is `/feature-check` for that task. The person list is `## Human verify`. See [phase-6-e2e.md](./phase-6-e2e.md).
+Runs the diff-derived test subset, Stack config `e2e_test`, and the regression gate when this feature touched fixtures, the data-access spine, or shared ids. Writes `## Verification` (requirement trace, legacy parity, E2E deferrals, what was not run) and `## Registry updates` (propose; write only what the person accepts). Does not write, edit, or delete a test. Does not rewrite a saved file. A red saved file becomes a `recheck` line (and is committed) only when every red file maps to a `saved` line; next is `/feature-check` for that task. A red file with no `saved` line on this ticket: no `recheck`, no commit; Next is a paste for a new chat to correct that file, then `/run-e2e` again (delete only after the person approves a dropped requirement). Gates passed: Next is review `## Human verify`. See [phase-6-e2e.md](./phase-6-e2e.md).
 
 Optional per-repo ad-hoc UI prompts may live under `docs/`.

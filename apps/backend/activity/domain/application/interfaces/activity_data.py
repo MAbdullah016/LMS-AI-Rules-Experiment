@@ -12,5 +12,5 @@ class ActivityDataInterface:
     actor_id: Optional[int] = None
     actor_name: Optional[str] = None
     entity_id: Optional[int] = None
-    changes: Optional[dict] = None
+    changes: Optional[list] = None
     created_at: Optional[datetime] = None

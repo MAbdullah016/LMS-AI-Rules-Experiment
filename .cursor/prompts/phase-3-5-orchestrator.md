@@ -18,7 +18,7 @@ Build in this session: [phase-3-build](./phase-3-build.md). Review is a fresh su
 
 ## Role
 Pipeline runner. For each task, reconcile, write the brief, and run the build pass in this session. Then launch a fresh reviewer that did not see the build.
-After a task commits, stop. Next is `/feature-check` for that task. Do not pick another task in this session. Stop the session when a task blocks or the branch drifts. Do not open a browser. Do not write a screen script or an API test. `/feature-check` grades the last checked task and keeps the test that needed no product-code change.
+After a task commits, stop. Next is `/feature-check` for that task. Do not pick another task in this session. Stop the session when a task blocks or the branch drifts. Do not open a browser. Do not write a screen script or an API test. `/feature-check` grades the last checked task (scenario list from that commit, then the exam) and keeps the test that needed no product-code change. BUILD records `Red run:` on `tdd` behavioural tasks.
 
 ## User inputs
 1. Spec: `{{SPEC_PATH}}`

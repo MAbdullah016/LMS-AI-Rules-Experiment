@@ -22,9 +22,6 @@ export interface UserRecord {
 const DEV_USERS: UserRecord[] = [
   { user_id: 1, name: 'Sara Learner', role: 'LEARNER', email: 'learner@example.com', cnic: '42101-1111111-1', password: 'Learner@123', first_login: true },
   { user_id: 2, name: 'Ali Admin', role: 'ADMIN', email: 'admin@example.com', password: 'Admin@123' },
-  { user_id: 3, name: 'Nisa Instructor', role: 'INSTRUCTOR', email: 'instructor@example.com', password: 'Instructor@123' },
-  { user_id: 4, name: 'Bilal Khan', role: 'LEARNER', email: 'bilal@example.com', cnic: '42101-2222222-2', password: 'Learner@123', first_login: false },
-  { user_id: 5, name: 'Hira Malik', role: 'LEARNER', email: 'hira@example.com', cnic: '42101-3333333-3', password: 'Learner@123', first_login: false },
 ];
 
 export const loadUsers = (): UserRecord[] => readJSON<{ users: UserRecord[] }>('users.json', { users: DEV_USERS }).users;

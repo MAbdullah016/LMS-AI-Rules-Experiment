@@ -6,11 +6,16 @@ class Applicant(models.Model):
         "users.User",
         on_delete=models.PROTECT,
         related_name="applicant_profile",
+        null=True,
+        blank=True,
     )
+    name = models.CharField(max_length=255, default="")
+    email = models.CharField(max_length=254, default="")
+    mobile = models.CharField(max_length=16, default="")
     cnic = models.CharField(max_length=13, unique=True)
     province = models.CharField(max_length=32)
     gender = models.CharField(max_length=16)
-    is_person_with_disability = models.CharField(max_length=10, null=True, blank=True)
+    is_person_with_disability = models.BooleanField()
     segment = models.CharField(max_length=32)
     heard_about = models.CharField(max_length=32)
     application_status = models.CharField(max_length=32, default="REGISTERED")
@@ -22,4 +27,5 @@ class Applicant(models.Model):
         ordering = ["-created_at"]
 
     def __str__(self):
-        return f"Applicant {self.id} (user={self.user_id})"
+        user_label = self.user_id if self.user_id else "guest"
+        return f"Applicant {self.id} (user={user_label})"

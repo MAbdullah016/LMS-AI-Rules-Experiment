@@ -19,12 +19,7 @@
   <div class="lms-page-nav">
     <lms-back-button (pressed)="back()" />
     <div class="start__go">
-      @if (error(); as message) {
-        <p class="start__error" role="alert">{{ message }}</p>
-      }
-      <lms-button size="sm" [disabled]="starting()" (click)="start()">
-        {{ starting() ? 'Opening…' : 'Go to My Courses' }}
-      </lms-button>
+      <lms-button size="sm" (click)="start()">Go to My Courses</lms-button>
     </div>
   </div>
 </section>

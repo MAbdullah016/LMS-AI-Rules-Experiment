@@ -8,5 +8,5 @@ import './handlers/assessment.handlers';
 import './handlers/placement.handlers';
 import './handlers/enrolment.handlers';
 import './handlers/account.handlers';
-import './handlers/learner.handlers';
-import './handlers/staff.handlers';
+import './handlers/learnerCourses.handlers';
+import './handlers/catalogCourses.handlers';

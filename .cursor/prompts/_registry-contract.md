@@ -20,8 +20,10 @@ Preflight failed — {command}
 |------|-----|----------|-------|
 | … | … | `docs/context-registry/…` | missing / unresolved / empty |
 
-Fix: {author the file, or run the bootstrap prompt / `/adopt-ai-rules`, then re-run}
+Fix: {author the file, bootstrap prompt for greenfield, `/adopt-ai-rules` for bundle link only, then re-run}
 ```
+
+Put `/wire-e2e-preflight` in **Fix** only when the failed Need is Stack config `scenario_test`, `e2e_dir`, or `e2e_test`, or there is no E2E runner / Playwright. Do not add that skill for other missing files.
 
 The same rule applies **mid-run**: if a file, section, or path a prompt tells you to read cannot be resolved (broken link, missing file), stop and name it. `.cursor` is a symlink into the product repo, so prompt-relative references resolve from the product repo root — if one does not resolve there, report it; do not guess its content.
 
@@ -115,8 +117,8 @@ Missing the optional `observability` file is **not** a preflight stop.
 | `/run-design` | yes | `_template.md`, `INDEX.md`; target spec with `## Requirements` and a recorded `## Split` decision (`Not split`, or `Split from`); topics `data-layer`, `shared-types` when the spec touches them |
 | `/run-decompose` | yes | Stack config; spec with `## Requirements` IDs and `## Code shape`; topic `data-model` when the spec adds or changes persisted storage or fixtures; topics for packages in spec Metadata |
 | `/run-task` | yes | Stack config (`unit_test`, `typecheck`, `layers`); spec + tasks file; topics for packages in the task meta |
-| `/feature-check` | yes | Stack config `unit_test`; `scenario_test` and `e2e_dir` when a task maps to `ui`; spec + tasks file; topic `testing` |
-| `/run-e2e` | yes | Stack config incl. `e2e_test`, `e2e_dir`; spec + tasks file; topic `testing` |
+| `/feature-check` | yes | Stack config `unit_test`; `scenario_test` and `e2e_dir` when a task maps to `ui`; spec + tasks file; topic `testing`. Writes `## Scenarios` for the task it graded |
+| `/run-e2e` | yes | Stack config incl. `e2e_test`, `e2e_dir`; spec + tasks file; topic `testing`. Writes `## Verification` and `## Registry updates` on the tasks file; suite keys unchanged |
 
 A missing `modes` key, or a package with no `modes` entry, is not a stop when the package matches a role pattern: infer `ui` for a `ui-*` or `*-frontend` package and `tdd` for `shared-types`, `api-client`, and `mock-data`. Name that inference in the run summary. A package that matches none of those patterns → stop and ask. Do not invent a mode. A missing `data-model` file is not a stop when the spec adds no storage and no fixture. Note "no registry rule for data-model" and continue. Do not invent a test command or a product convention to fill either gap.
 
@@ -128,6 +130,6 @@ When a `/run-*` step or `/feature-check` finishes or stops, the reply has three 
 
 1. **Wrote** — what landed on disk (sections, files, task id, commit). On a stop, what was left in place.
 2. **Assumed** — each choice this run made without an answer in the spec or on a prior screen. Unresolved evidence and linter warnings go here. If there are none, `Assumed: none.`
-3. **Next** — the next command, or the question when the run stopped for a human.
+3. **Next** — the next command, a paste-ready brief for another chat, or the question when the run stopped for a human. The first sentence is that action.
 
 A preflight failure uses the report above and skips this summary. Warnings and unresolved evidence do not by themselves end the run.

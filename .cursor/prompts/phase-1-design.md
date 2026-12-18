@@ -54,22 +54,24 @@ On a piece, read Legacy behaviour, States, and the Shared contracts table from t
 ## Task — report to user
 1. **Sequence check** — Is {{TARGET_SPEC_REF}} the next unbuilt step per `docs/screens/INDEX.md`? A piece is next only when every piece in its `After` is already merged.
 2. **Registry fact-check** — Backfills written, discrepancies, or "none" (confidence: high | medium | low).
-3. **Open questions** — table: | id | question | recommendation |. A contract that cannot be named from the registry or the code is an open question.
+3. **Open questions** — this run's own table: | question | recommendation |. A contract that cannot be named from the registry or the code is an open question. That table is the run summary, not a second spec section. Durable questions live only in `## Open Questions`.
 
-**If any open question is unresolved:** stop and ask. Do not write `## Code shape`. Design sections already on the file stay; do not extend them while a question is open.
+**If any `## Open Questions` bullet other than `- None.` lacks `**Answered:**`:** stop. Next is `/run-requirements`. Do not write `## Code shape`. This includes `Needs proof:` without what was run.
+
+**If this run's own contract question is unresolved:** stop and ask. Do not write `## Code shape`. Design sections already on the file stay; do not extend them while a question is open.
 
 **When all questions are resolved:** write the design sections in that turn. Do not wait for a second GO.
 
 ## Spec shape
 The finished file matches `docs/screens/_template.md`. On a spec that was not split into pieces, the order is:
-Metadata · Legacy behaviour · States · Summary · Layout · Code shape · Requirements · Navigation · Mock data (only when it has a job) · API contracts · Split
+Metadata · Context · Legacy behaviour · States · Summary · Layout · Code shape · Requirements · Open Questions · Navigation · Mock data (only when it has a job) · API contracts · Split
 
 `## Split` stays last, as `/run-split` wrote it, with `Status: Not split`.
 
 On a piece, the order is:
 Metadata · Split · Requirements · Summary · Layout · Code shape · Navigation · Mock data (only when it has a job) · API contracts
 
-Legacy behaviour and States are not copied onto a piece.
+Legacy behaviour, States, Context, and Open Questions are not copied onto a piece. Read them from the parent.
 
 A section this spec has nothing to put in is omitted only for Mock data. If this spec has fixtures, an HTTP table, a responsive note, a prerequisite, error types, or server defaults, keep that material.
 
@@ -154,9 +156,10 @@ No provider HTTP: say so, and do not add a table of local calls. Those members a
 - Separate API per resource when siblings already do (don't bundle into parent save without reason)
 
 ## Output rules
-- **User-facing reply:** the **Run summary** in `.cursor/prompts/_registry-contract.md`. **Wrote** names the spec and three things to judge: the Summary paragraph, the layout frames, and the response fields this gate changed (or that the response matches the existing contract). **Assumed** lists linter warnings and any `Checked: no prior backend` line. **Next** is `/run-decompose` on this spec when the errors are fixed.
-- **Blocked:** unresolved open questions — list ids. Do not write Code shape while a contract cannot be named, or while a piece would change a contract it does not own.
+- **User-facing reply:** the **Run summary** in `.cursor/prompts/_registry-contract.md`. **Wrote** names the spec and three things to judge: the Summary paragraph, the layout frames, and the response fields this gate changed (or that the response matches the existing contract). **Assumed** lists linter warnings and any `Checked: no prior backend` line. **Next** is `/run-decompose` on this spec when the errors are fixed **and** the challenge pass did not stop.
+- **Blocked:** unresolved `## Open Questions` bullets (quote the bullet) or this run's contract questions. Do not write Code shape while a contract cannot be named, or while a piece would change a contract it does not own.
 - **Resolved:** write the design sections in the same turn (or immediately after the user answers). No second GO.
-- **Lint:** run `python3 .cursor/skills/ears-consistency/scripts/ears_lint.py {{TARGET_SPEC_PATH}}` only after `## Code shape` is on the file. Fix every error. List every warning in **Assumed** and finish. A warning does not block.
+- **Challenge pass:** after `## Code shape` is on the file, dispatch a **fresh, non-fork** subagent with the spec (Requirements, Layout, Code shape, API `Checked:` lines) and none of this session's reasoning. **Wait for it.** Ask it to find a contract marked confirmed off a mock or fixture, a Layout frame whose state is not in `## States`, a Code shape member no requirement justifies, two contracts that cannot both hold, or a `Checked:` line that does not cite backend code you could re-read. Fix each finding in place when the edit is determined. When a finding needs a product decision: on a **Not split** spec, add a `## Open Questions` bullet and **stop**; on a **piece**, do not write `## Open Questions` and do not edit the parent — print the findings, ask the person in this session, and **stop** (they hand-edit the piece Requirements or the parent's Open Questions). Do not lint. Next is not `/run-decompose`. **Wrote** includes the finding count.
+- **Lint:** run `python3 .cursor/skills/ears-consistency/scripts/ears_lint.py {{TARGET_SPEC_PATH}}` only after `## Code shape` is on the file **and** the challenge pass did not stop. Fix every error. List every warning in **Assumed** and finish. A warning does not block.
 - Registry backfills follow `_phase-1-shared.md`
 ```

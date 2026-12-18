@@ -1,4 +1,3 @@
-
 """NOT EXECUTED IN THIS SANDBOX — see users/models/user.py for why."""
 import os
 from datetime import timedelta
@@ -20,20 +19,7 @@ DATABASES = {
 # load_dotenv() is a no-op if the file doesn't exist.
 load_dotenv(BASE_DIR / ".env")
 
-DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "noreply@example.com")
-PASSWORD_RESET_FRONTEND_URL = os.environ.get("PASSWORD_RESET_FRONTEND_URL", "http://localhost:4200/reset-password")
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-insecure-secret-key-change-me")
-
-# Custom JWT Configuration
-JWT_SECRET_KEY = os.environ.get("JWT_SECRET_KEY", SECRET_KEY)
-JWT_ALGORITHM = "HS256"
-
-JWT_ACCESS_TOKEN_LIFETIME = timedelta(minutes=15)
-JWT_REFRESH_TOKEN_LIFETIME = timedelta(days=7)
-
-JWT_ISSUER = "pearson-skilling-suite"
-JWT_AUDIENCE = "pearson-skilling-suite"
-
 DEBUG = os.environ.get("DJANGO_DEBUG", "True") == "True"
 ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
 
@@ -48,8 +34,8 @@ ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").sp
 # directly).
 REPOSITORY_BACKEND = os.environ.get("REPOSITORY_BACKEND", "DJANGO").upper()
 
-PAGE_SIZE = int(os.getenv("PAGE_SIZE", 5))
-OFFSET = int(os.getenv("OFFSET", 0))
+PAGE_SIZE = int(os.environ.get("PAGE_SIZE", "5"))
+OFFSET = int(os.environ.get("OFFSET", "0"))
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -60,14 +46,13 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "rest_framework",
     "rest_framework_simplejwt",
-    "rest_framework_simplejwt.token_blacklist",
     "corsheaders",
     "users",
     "user_role",
     "user_authentication",
     "activity",
     "applicants",
-    "registration",
+    "courses",
     # "instructors",
     # "classes",
 ]
@@ -114,10 +99,10 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": (
         "rest_framework.permissions.IsAuthenticated",
     ),
-
+    
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.LimitOffsetPagination",
     "PAGE_SIZE": 5,
-
+    
     "EXCEPTION_HANDLER": "common.exceptions.exception_handler.custom_exception_handler",
 }
 

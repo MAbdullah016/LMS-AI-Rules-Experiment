@@ -80,7 +80,7 @@ Classify each miss under **Findings**. Do not open a browser. `/feature-check` g
 4. **Migration scan** — component extended/replaced/deleted → prior tests migrated or file removed; orphan tests on deleted components → classify
 5. **Mode scan** — multi-mode components have ≥1 test per mode in meta `tests` files; missing mode → classify (not Review focus)
 6. **Validation branch scan** — diff adds/changes an exported validator in `api-client`: read it; every conditional that sets field errors or `valid: false` needs a dedicated unit test (table-driven OK). Missing branch while submit/load tests exist → classify (registry `testing` topic)
-7. **Acceptance (must test) scan** — cross-check every brief **Acceptance (must test)** bullet against BUILD coverage map and the tests in meta `tests`; any bullet without a matching test → classify (not Review focus)
+7. **Acceptance (must test) scan** — cross-check every brief **Acceptance (must test)** bullet against BUILD coverage map and the tests in meta `tests`; any bullet without a matching test → classify (not Review focus). A missing `Red run:` line on a `tdd` behavioural task this session built is a note (Review focus), not a behaviour miss.
 8. **Feature check** — this pass does not write a screen script or an API test. `/feature-check` does that from the spec after this task is checked. A missing test is not a finding. Do not close the checkbox by writing one.
 
 ### Implementation
@@ -154,7 +154,7 @@ Do not write "no review needed", "safe", or any ranking of what matters. Do not 
 The reviewer does not run this. On **DONE**, the parent does:
 
 1. **Registry** — per the registry `maintenance` topic: append **In code** to matching project context file(s); update `terminology.md` / `data-model.md` / `summary.md` when triggered; if this task is the **last** unchecked item under `## Tasks`, **consolidate** every project context file touched for this screen ref in the same commit
-2. **Tasks file** — flip checkbox `- [x]`; append `## Completed` (header `### {taskId} — done` with **Shipped**, **Review focus**, and **Human look** from the handoff). The parent writes **Patterns** (at most 3 conventions from the diff) and **Touch** (the packages on the task header). The reviewer does not return those two. Delete `## In progress` and `## Task brief`. Delete this task's `- {taskId}: fail` line from `## Feature check` when that line is present. Leave the rest of `## Feature check` and `## Human verify` in place.
+2. **Tasks file** — flip checkbox `- [x]`; append `## Completed` (header `### {taskId} — done` with **Shipped**, **Review focus**, and **Human look** from the handoff). The parent writes **Patterns** (at most 3 conventions from the diff) and **Touch** (the packages on the task header). The reviewer does not return those two. Delete `## In progress` and `## Task brief`. Delete this task's `- {taskId}: fail` line from `## Feature check` when that line is present. Leave the rest of `## Feature check`, `## Human verify`, `## Scenarios`, `## Learned from code`, and any `Red run:` lines in place.
 3. **Stage** — `{{TASKS_PATH}}` always + registry (including maintenance files); in `working-tree` mode also task artifacts + tests + scopers
 4. **Commit** — HEREDOC. `working-tree`: subject `feat({Ref}): complete {taskId} — {short outcome}`; `closeout`: `chore({Ref}): close out {taskId} (already shipped)`. Body: Shipped + Review focus + Human look
 5. **Verify** — `git show --name-only HEAD` includes `{{TASKS_PATH}}`

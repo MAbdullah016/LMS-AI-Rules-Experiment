@@ -1,15 +1,33 @@
 import { Routes } from '@angular/router';
-import { AUTH_ROUTES, COURSE_PAGE_ROUTE } from '@lms/features';
 import { accountGuard, applicantSessionGuard, enrolledGuard } from './features/apply/apply.guards';
-import { learnerGuard } from './features/learner/learner.guards';
 import { orientationGuard } from './features/orientation/orientation.guards';
+import { learnerSessionGuard } from './features/my-courses/learner-session.guard';
 
 export const routes: Routes = [
   // The applicant journey comes first and needs no account; Sign in is for people who already have one.
   { path: '', pathMatch: 'full', redirectTo: 'apply/register' },
 
-  // Sign in, forgot password, reset password (shared by every portal)
-  ...AUTH_ROUTES,
+  // Sign in / forgot password
+  {
+    path: '',
+    loadComponent: () => import('./layouts/auth-shell/auth-shell.component').then((m) => m.AuthShellComponent),
+    children: [
+      {
+        path: 'sign-in',
+        loadComponent: () => import('./features/auth/sign-in/sign-in.component').then((m) => m.SignInComponent),
+      },
+      {
+        path: 'reset-password', // opened from the emailed link: /reset-password?token=...
+        loadComponent: () =>
+          import('./features/auth/reset-password/reset-password.component').then((m) => m.ResetPasswordComponent),
+      },
+      {
+        path: 'forgot-password',
+        loadComponent: () =>
+          import('./features/auth/forgot-password/forgot-password.component').then((m) => m.ForgotPasswordComponent),
+      },
+    ],
+  },
 
   // Apply: Register -> Eligibility -> Needs assessment -> Placement -> Enrol -> Create password (then Sign in)
   {
@@ -83,24 +101,33 @@ export const routes: Routes = [
     ],
   },
 
-  // Learner: My Courses (L1 / L1b) and inside a course (L2 …)
+  {
+    path: 'my-courses',
+    canActivate: [learnerSessionGuard],
+    loadComponent: () =>
+      import('./features/my-courses/my-courses-page.component').then((m) => m.MyCoursesPageComponent),
+  },
+
   {
     path: 'courses',
-    canActivate: [learnerGuard],
-    children: [
-      {
-        path: '',
-        pathMatch: 'full',
-        loadComponent: () => import('./layouts/learner-shell/learner-shell.component').then((m) => m.LearnerShellComponent),
-        children: [
-          {
-            path: '',
-            loadComponent: () => import('./features/learner/my-courses/my-courses.component').then((m) => m.MyCoursesComponent),
-          },
-        ],
-      },
-      COURSE_PAGE_ROUTE,
-    ],
+    pathMatch: 'full',
+    loadComponent: () =>
+      import('./features/catalog/catalog-list-page.component').then((m) => m.CatalogListPageComponent),
+  },
+
+  {
+    path: 'courses/:courseId',
+    loadComponent: () =>
+      import('./features/catalog/catalog-detail-page.component').then(
+        (m) => m.CatalogDetailPageComponent,
+      ),
+  },
+
+  {
+    path: 'course-entry/:courseEntryId',
+    canActivate: [learnerSessionGuard],
+    loadComponent: () =>
+      import('./features/courses/course-entry-stub.component').then((m) => m.CourseEntryStubComponent),
   },
 
   { path: '**', redirectTo: 'apply/register' },

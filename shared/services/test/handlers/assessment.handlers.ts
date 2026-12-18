@@ -20,8 +20,8 @@ registerRoute('GET', '/api/v1/assessment/questions/', () => {
   return { status: 200, body: response };
 });
 
-// POST /api/v1/applicants/assessment/ (token required)
-registerRoute('POST', '/api/v1/applicants/assessment/', ({ auth, body }) => {
+// POST /api/v1/applicants/me/assessment/ (token required)
+registerRoute('POST', '/api/v1/applicants/me/assessment/', ({ auth, body }) => {
   const db = loadApplicants();
   const lookup = lookupApplicant(db, auth);
   if (!lookup.found) return lookup.result;
@@ -44,11 +44,11 @@ registerRoute('POST', '/api/v1/applicants/assessment/', ({ auth, body }) => {
     ...record,
     answers: (body as Partial<SubmitAssessmentRequest>).answers ?? [],
     placement: { ...PLACEMENT_SEED },
-    application_status: 'PLACED',
+    status: 'PLACED',
   };
   saveApplicants(db); // <-- real disk write
-  logActivity(`Needs assessment completed: ${record.full_name}`, 'success');
+  logActivity(`Needs assessment completed: ${record.name}`, 'success');
 
-  const response: SubmitAssessmentResponse = { applicant_id: record.applicant_id, application_status: 'PLACED' };
+  const response: SubmitAssessmentResponse = { applicant_id: record.applicant_id, status: 'PLACED' };
   return { status: 200, body: response };
 });

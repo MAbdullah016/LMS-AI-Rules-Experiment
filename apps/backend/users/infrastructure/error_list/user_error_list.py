@@ -4,9 +4,6 @@ class UserErrorList:
     EMAIL_ALREADY_EXISTS = "A user with this email already exists."
     INVALID_EMAIL_FORMAT = "Email format is invalid."
     EMAIL_NOT_FOUND = "No user found with this email."
-    USER_ID_INVALID = "User ID must be a positive integer."
-    IS_ACTIVE_INVALID = "Is active must be a boolean value."
-    LAST_LOGIN_INVALID = "Last login must be a valid datetime or None."
 
     CNIC_REQUIRED = "A valid CNIC is required."
     CNIC_NOT_FOUND = "No user found with this CNIC."
@@ -52,9 +49,6 @@ class UserErrorList:
     PASSWORD_ALREADY_SET = "Password has already been set for this account."
     PASSWORD_NEEDS_DIGIT = "Password must contain a digit."
     PASSWORD_NEEDS_SPECIAL = "Password must contain a special character."
-    PASSWORD_RESET_LINK_SENT = "A password reset link has been sent to your email."
-    PASSWORD_CREATED_SUCCESS = "Password has been created successfully."
-    PASSWORD_RESET_SUCCESS = "Password has been reset successfully."
 
     USER_NOT_FOUND = "User not found."
     USERS_NOT_FOUND = "No users were found."

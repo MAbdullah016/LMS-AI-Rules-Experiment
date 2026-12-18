@@ -6,9 +6,9 @@ import { logActivity } from '../activity';
 import { loadApplicants, lookupApplicant, saveApplicants } from '../applicantStore';
 import { loadUsers, saveUsers } from '../userStore';
 
-// POST /api/v1/applicants/password/ (token required)
+// POST /api/v1/applicants/me/password/ (token required)
 // An ENROLLED applicant sets a password; that creates their learner account. Signing in comes next.
-registerRoute('POST', '/api/v1/applicants/password/', ({ auth, body }) => {
+registerRoute('POST', '/api/v1/applicants/me/password/', ({ auth, body }) => {
   const db = loadApplicants();
   const lookup = lookupApplicant(db, auth);
   if (!lookup.found) return lookup.result;
@@ -33,7 +33,7 @@ registerRoute('POST', '/api/v1/applicants/password/', ({ auth, body }) => {
   const userId = Math.max(0, ...users.map((u) => u.user_id)) + 1;
   users.push({
     user_id: userId,
-    name: record.full_name,
+    name: record.name,
     role: 'LEARNER',
     email: record.email.trim(),
     cnic: record.cnic,
@@ -44,7 +44,7 @@ registerRoute('POST', '/api/v1/applicants/password/', ({ auth, body }) => {
   saveUsers(users);
   db.applicants[index] = { ...record, user_id: userId };
   saveApplicants(db);
-  logActivity(`Account created: ${record.full_name}`, 'success');
+  logActivity(`Account created: ${record.name}`, 'success');
 
   const response: CreatePasswordResponse = { message: 'Your password has been created. Sign in to continue.' };
   return { status: 201, body: response };

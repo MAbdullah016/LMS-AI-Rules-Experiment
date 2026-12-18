@@ -1,6 +1,7 @@
 {
   "compileOnSave": false,
   "compilerOptions": {
+    "baseUrl": ".",
     "outDir": "./dist/out-tsc",
     "strict": true,
     "noImplicitOverride": true,
@@ -16,14 +17,13 @@
     "moduleResolution": "bundler",
     "lib": ["ES2022", "dom"],
     "paths": {
-      "@lms/ui": ["./shared/ui/index.ts"],
-      "@lms/types": ["./shared/types/index.ts"],
-      "@lms/utils": ["./shared/utils/index.ts"],
-      "@lms/validation": ["./shared/validation/index.ts"],
-      "@lms/config": ["./shared/config/index.ts"],
-      "@lms/api": ["./shared/api/index.ts"],
-      "@lms/services": ["./shared/services/index.ts"],
-      "@lms/features": ["./shared/features/index.ts"]
+      "@lms/ui": ["shared/ui/index.ts"],
+      "@lms/types": ["shared/types/index.ts"],
+      "@lms/utils": ["shared/utils/index.ts"],
+      "@lms/validation": ["shared/validation/index.ts"],
+      "@lms/config": ["shared/config/index.ts"],
+      "@lms/api": ["shared/api/index.ts"],
+      "@lms/services": ["shared/services/index.ts"]
     }
   },
   "angularCompilerOptions": {

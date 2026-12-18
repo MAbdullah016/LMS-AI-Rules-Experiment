@@ -1,5 +1,4 @@
 import type { LoginRequest } from '../../../api/request-models/login.request';
-import type { ForgotPasswordResponse } from '../../../api/response-models/forgot-password.response';
 import type { LoginResponse, RefreshResponse } from '../../../api/response-models/login.response';
 import { ACCESS_TOKEN_SECONDS } from '../../../utils/constants/constants';
 import { issueTokenPair, parseToken, registerRoute } from '../testRouter';
@@ -81,7 +80,6 @@ registerRoute(
 
     const key = identifier.toLowerCase();
     const user = loadUsers().find((u) => u.email.toLowerCase() === key || u.cnic === identifier);
-    let devLink: string | undefined;
     if (user) {
       // A newer request replaces older links, then a one-time token is stored.
       const db = loadResets();
@@ -91,17 +89,10 @@ registerRoute(
       writeJSON('password-resets.json', db);
       logActivity(`Password reset requested: ${user.email}`, 'neutral');
       // The test API cannot send email, so the link is printed here (like Django's console email backend).
-      devLink = `/reset-password?token=${token}`;
-      console.info(`[test API] Password reset link for ${user.email}: ${APP_URL}${devLink}`);
+      console.info(`[test API] Password reset link for ${user.email}: ${APP_URL}/reset-password?token=${token}`);
     }
 
-    // dev_reset_link is TEST-API-ONLY (see ForgotPasswordResponse). It also means the test API, unlike the real
-    // backend, reveals whether an account exists.
-    const response: ForgotPasswordResponse = {
-      message: 'If an account matches, a reset link has been sent to its email address.',
-      ...(devLink ? { dev_reset_link: devLink } : {}),
-    };
-    return { status: 200, body: response };
+    return { status: 200, body: { message: 'If an account matches, a reset link has been sent to its email address.' } };
   },
   { requireAuth: false },
 );

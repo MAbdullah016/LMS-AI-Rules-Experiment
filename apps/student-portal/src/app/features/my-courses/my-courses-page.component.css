@@ -1,0 +1,50 @@
+.my-courses {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+.my-courses__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.my-courses__head .lms-title {
+  margin: 0;
+}
+
+.my-courses__refine {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding: 16px;
+}
+
+.my-courses__cards {
+  margin-top: 16px;
+}
+
+.my-courses__vendor {
+  margin: 0 0 4px;
+  font-size: 13px;
+}
+
+.my-courses__vue {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.my-courses__grade {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.my-courses__actions {
+  margin-top: 12px;
+}

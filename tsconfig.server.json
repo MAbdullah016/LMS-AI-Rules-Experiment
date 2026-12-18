@@ -14,7 +14,6 @@
     "shared/types/**/*.ts",
     "shared/utils/**/*.ts",
     "shared/validation/rules/**/*.ts",
-    "shared/validation/schemas/**/*.ts",
-    "shared/services/test/**/*.test.ts"
+    "shared/validation/schemas/**/*.ts"
   ]
 }

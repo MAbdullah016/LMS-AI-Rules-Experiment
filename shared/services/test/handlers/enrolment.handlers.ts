@@ -3,8 +3,8 @@ import { registerRoute } from '../testRouter';
 import { logActivity } from '../activity';
 import { loadApplicants, lookupApplicant, saveApplicants } from '../applicantStore';
 
-// POST /api/v1/applicants/enrol/ (token required) — idempotent: a second call returns the existing enrolment
-registerRoute('POST', '/api/v1/applicants/enrol/', ({ auth }) => {
+// POST /api/v1/applicants/me/enrol/ (token required) — idempotent: a second call returns the existing enrolment
+registerRoute('POST', '/api/v1/applicants/me/enrol/', ({ auth }) => {
   const db = loadApplicants();
   const lookup = lookupApplicant(db, auth);
   if (!lookup.found) return lookup.result;
@@ -24,9 +24,9 @@ registerRoute('POST', '/api/v1/applicants/enrol/', ({ auth }) => {
     class_code: record.placement.class_code,
     enrolled_at: new Date().toISOString(),
   };
-  db.applicants[index] = { ...record, enrolment, application_status: enrolment.status };
+  db.applicants[index] = { ...record, enrolment, status: enrolment.status };
   saveApplicants(db); // <-- real disk write
-  logActivity(`${record.full_name} ${waitlisted ? 'waitlisted for' : 'enrolled in'} ${enrolment.class_code}`, 'success');
+  logActivity(`${record.name} ${waitlisted ? 'waitlisted for' : 'enrolled in'} ${enrolment.class_code}`, 'success');
 
   return { status: 201, body: enrolment };
 });

@@ -11,10 +11,6 @@ export interface LmsMenuItem {
   external?: boolean;
   /** Draws a separator above the item. */
   divider?: boolean;
-  /** Shown but not usable (the page is not built yet). */
-  disabled?: boolean;
-  /** Small text on the right, e.g. "Soon". */
-  hint?: string;
 }
 
 type MenuKey = 'help' | 'user';
@@ -102,7 +98,7 @@ export class LmsAppHeaderComponent {
   }
 
   private items(): HTMLElement[] {
-    return Array.from(this.host.nativeElement.querySelectorAll<HTMLElement>('.menu__panel [role="menuitem"]:not([disabled])'));
+    return Array.from(this.host.nativeElement.querySelectorAll<HTMLElement>('.menu__panel [role="menuitem"]'));
   }
 
   private focusTrigger(key: MenuKey): void {

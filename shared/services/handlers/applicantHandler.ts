@@ -12,7 +12,7 @@ import * as tokenStore from '../request/tokenStore';
 /** Maps the camelCase form model to the snake_case wire model. */
 export function toRegisterApplicantRequest(form: ApplicantRegistration): RegisterApplicantRequest {
   return {
-    full_name: form.fullName.trim(),
+    name: form.fullName.trim(),
     cnic: form.cnic,
     email: form.email,
     mobile: form.mobile,
@@ -30,7 +30,7 @@ export function toRegisterApplicantRequest(form: ApplicantRegistration): Registe
  * pair is stored, so eligibility / assessment / placement / enrol are all authenticated.
  */
 export async function registerApplicant(form: ApplicantRegistration): Promise<Envelope<RegisterApplicantResponse>> {
-  const res = await httpClient.post(API_URL.REGISTRATION.REGISTER_APPLICANT, toRegisterApplicantRequest(form), { requireAuth: false });
+  const res = await httpClient.post(API_URL.APPLICANTS.CREATE, toRegisterApplicantRequest(form), { requireAuth: false });
   const envelope = toEnvelope<RegisterApplicantResponse>(res);
   if (envelope.status === 'success') {
     const { access, refresh, expires_in, applicant_id } = envelope.data;
@@ -45,11 +45,11 @@ export async function registerApplicant(form: ApplicantRegistration): Promise<En
 }
 
 /**
- * createPassword — POST /api/v1/applicants/password/. Token required. Only an ENROLLED applicant may call it; it
+ * createPassword — POST /api/v1/applicants/me/password/. Token required. Only an ENROLLED applicant may call it; it
  * creates their learner account (Email or CNIC + this password) so they can sign in. Callable once per applicant.
  */
 export async function createPassword(password: string): Promise<Envelope<CreatePasswordResponse>> {
   const body: CreatePasswordRequest = { password };
-  const res = await httpClient.post(API_URL.AUTH.CREATE_PASSWORD, body);
+  const res = await httpClient.post(API_URL.APPLICANTS.CREATE_PASSWORD, body);
   return toEnvelope<CreatePasswordResponse>(res);
 }

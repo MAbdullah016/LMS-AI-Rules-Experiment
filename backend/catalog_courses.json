@@ -1,0 +1,44 @@
+{
+  "courses": [
+    {
+      "id": 1,
+      "title": "Microsoft Azure Administrator (AZ-104)",
+      "vendor_name": "Microsoft",
+      "vue_exam_number": "AZ-104",
+      "passing_grade_label": "700/1000",
+      "description": "Prepare for the Azure administrator certification.",
+      "sort_order": 1,
+      "status": "published"
+    },
+    {
+      "id": 2,
+      "title": "AWS Solutions Architect Associate",
+      "vendor_name": "AWS",
+      "vue_exam_number": null,
+      "passing_grade_label": "Passing score: 720",
+      "description": null,
+      "sort_order": 2,
+      "status": "published"
+    },
+    {
+      "id": 3,
+      "title": "Internal draft track",
+      "vendor_name": "Pearson",
+      "vue_exam_number": null,
+      "passing_grade_label": "TBD",
+      "description": null,
+      "sort_order": 0,
+      "status": "draft"
+    },
+    {
+      "id": 4,
+      "title": "Retired Cisco track",
+      "vendor_name": "Cisco",
+      "vue_exam_number": "200-301",
+      "passing_grade_label": "Pass",
+      "description": null,
+      "sort_order": 99,
+      "status": "archived"
+    }
+  ]
+}

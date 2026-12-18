@@ -14,6 +14,6 @@ Project memory lives in `docs/context-registry/`, not in chat. Follow `docs/cont
 - **Scratch:** `docs/context-registry/tmp/` only — gitignored; promote facts before ending session.
 - **Normative conventions:** live in registry **Rules** files (`frontend.md`, …), not duplicate `.cursor/rules/*.mdc` topic files — `.cursor/rules` is for always-on editor mandates (e.g. this file), not a second rulebook.
 
-- **Missing registry:** if `docs/context-registry/` core files or `workflow.md` § Stack config are absent when a `/run-*` step needs them, stop and report per `.cursor/prompts/_registry-contract.md` — do not invent conventions. (The bootstrap prompt is the one flow that creates them.)
+- **Missing registry:** if `docs/context-registry/` core files or `workflow.md` § Stack config are absent when a `/run-*` step needs them, stop and report per `.cursor/prompts/_registry-contract.md` — do not invent conventions. **Bootstrap** is the flow that creates a full greenfield registry. **`/wire-e2e-preflight`** is the flow that adds Stack config `scenario_test` / `e2e_dir` / `e2e_test`, the E2E package, and the `testing` topic's saved screen-script rules in an existing product repo. Do not treat bootstrap as the only author of those E2E keys.
 
 Delivery (`docs/screens`, `docs/tasks`, `/run-*`) is unchanged.

@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { LmsBannerComponent, LmsButtonComponent, LmsInputComponent } from '@lms/ui';
 import { signIn } from '@lms/services';
 import { ROLE_LABELS } from '@lms/utils';
+import { learnerSignInDestination } from '../learner-sign-in.navigation';
 
 /** Sign in with Email or CNIC + password. */
 @Component({
@@ -56,10 +57,8 @@ export class SignInComponent {
     }
 
     const user = res.data.user;
-    if (user.role === 'LEARNER' && user.first_login !== false) {
-      await this.router.navigateByUrl('/orientation/overview');
-    } else if (user.role === 'LEARNER') {
-      await this.router.navigateByUrl('/courses'); // already did the orientation
+    if (user.role === 'LEARNER') {
+      await this.router.navigateByUrl(learnerSignInDestination(user.first_login));
     } else {
       this.notice.set(`Signed in as ${user.name}. The ${ROLE_LABELS[user.role].toLowerCase()} portal is not part of this app yet.`);
     }

@@ -1,4 +1,3 @@
-
 import unittest
 
 from repo_configuration.config import ConfigurationRepository
@@ -7,7 +6,6 @@ from users.domain.application.interfaces.user_data import UserDataInterface
 from users.domain.application.usecases.create_user import CreateUserUseCase
 from users.domain.application.usecases.put_user import PutUserUseCase
 from common.exceptions.validation_error import ValidationError
-from user_role.domain.entities.user_role import UserRoleEntity
 
 
 def _full_update(user, **overrides):
@@ -19,7 +17,7 @@ def _full_update(user, **overrides):
         "id": user.id,
         "name": user.name,
         "email": user.email,
-        "phone_number": user.phone_number,
+        "phone": user.phone,
         "role_id": user.role_id,
         "is_active": user.is_active,
     }
@@ -37,16 +35,6 @@ class PutUserUseCaseTests(unittest.TestCase):
         self.repository = ConfigurationRepository.user_repository()
         self.role_repository = ConfigurationRepository.role_repository()
 
-        self.role_ids = {}
-        for code, label in (
-            ("LEARNER", "Learner"),
-            ("INSTRUCTOR", "Instructor"),
-        ):
-            role = self.role_repository.create(
-                UserRoleEntity(id=None, code=code, label=label)
-            )
-            self.role_ids[code] = role.id
-
         create = CreateUserUseCase(
             self.repository,
             self.role_repository,
@@ -56,8 +44,8 @@ class PutUserUseCaseTests(unittest.TestCase):
             UserDataInterface(
                 name="User A",
                 email="a@studio.com",
-                phone_number="+923001234567",
-                role_id=self.role_ids["LEARNER"],
+                phone="+923001234567",
+                role_id=3,
             )
         )
 
@@ -65,8 +53,8 @@ class PutUserUseCaseTests(unittest.TestCase):
             UserDataInterface(
                 name="User B",
                 email="b@studio.com",
-                phone_number="+923001234568",
-                role_id=self.role_ids["LEARNER"],
+                phone="+923001234568",
+                role_id=3,
             )
         )
 
@@ -109,13 +97,13 @@ class PutUserUseCaseTests(unittest.TestCase):
         updated, existing = self.use_case.put_user(
             _full_update(
                 self.user_a,
-                role_id=self.role_ids["INSTRUCTOR"],
+                role_id=2,
             )
         )
 
         self.assertEqual(
             updated.role_id,
-            self.role_ids["INSTRUCTOR"],
+            2,
         )
 
     def test_updates_email(self):
@@ -131,24 +119,24 @@ class PutUserUseCaseTests(unittest.TestCase):
             "newa@studio.com",
         )
 
-    def test_updates_phone_number(self):
+    def test_updates_phone(self):
         updated, existing = self.use_case.put_user(
             _full_update(
                 self.user_a,
-                phone_number="+923111234567",
+                phone="+923111234567",
             )
         )
 
         self.assertEqual(
-            updated.phone_number,
+            updated.phone,
             "+923111234567",
         )
 
-    def test_persists_updated_phone_number(self):
+    def test_persists_updated_phone(self):
         self.use_case.put_user(
             _full_update(
                 self.user_a,
-                phone_number="+923111234567",
+                phone="+923111234567",
             )
         )
 
@@ -157,7 +145,7 @@ class PutUserUseCaseTests(unittest.TestCase):
         )
 
         self.assertEqual(
-            stored.phone_number,
+            stored.phone,
             "+923111234567",
         )
 
@@ -167,8 +155,8 @@ class PutUserUseCaseTests(unittest.TestCase):
                 UserDataInterface(
                     id=self.user_a.id,
                     email="a@studio.com",
-                    phone_number="+923001234567",
-                    role_id=self.role_ids["LEARNER"],
+                    phone="+923001234567",
+                    role_id=3,
                 )
             )
 
@@ -190,7 +178,7 @@ class PutUserUseCaseTests(unittest.TestCase):
             self.use_case.put_user(
                 _full_update(
                     self.user_a,
-                    role_id=999999,
+                    role_id=99,
                 )
             )
 
@@ -201,8 +189,8 @@ class PutUserUseCaseTests(unittest.TestCase):
                     id="abc",
                     name="User A",
                     email="a@studio.com",
-                    phone_number="+923001234567",
-                    role_id=self.role_ids["LEARNER"],
+                    phone="+923001234567",
+                    role_id=3,
                 )
             )
 
@@ -234,8 +222,8 @@ class PutUserUseCaseTests(unittest.TestCase):
         )
 
         self.assertEqual(
-            updated.phone_number,
-            self.user_a.phone_number,
+            updated.phone,
+            self.user_a.phone,
         )
 
         self.assertEqual(
@@ -286,7 +274,7 @@ class PutUserUseCaseTests(unittest.TestCase):
                 UserDataInterface(
                     id=self.user_a.id,
                     name="User A Renamed",
-                    phone_number="+923001234567",
+                    phone="+923001234567",
                 )
             )
 
@@ -297,8 +285,8 @@ class PutUserUseCaseTests(unittest.TestCase):
                     id=99999,
                     name="Ghost",
                     email="ghost@studio.com",
-                    phone_number="+923001234569",
-                    role_id=self.role_ids["LEARNER"],
+                    phone="+923001234569",
+                    role_id=3,
                 )
             )
 
@@ -319,7 +307,7 @@ class PutUserUseCaseTests(unittest.TestCase):
                 id=self.user_a.id,
                 name=self.user_a.name,
                 email=self.user_a.email,
-                phone_number=self.user_a.phone_number,
+                phone=self.user_a.phone,
                 role_id=self.user_a.role_id,
             )
         )
@@ -367,8 +355,8 @@ class PutUserUseCaseTests(unittest.TestCase):
                 self.user_a,
                 name="Updated User",
                 email="updated@studio.com",
-                phone_number="+923111234567",
-                role_id=self.role_ids["INSTRUCTOR"],
+                phone="+923111234567",
+                role_id=2,
                 is_active=False,
             )
         )
@@ -384,13 +372,13 @@ class PutUserUseCaseTests(unittest.TestCase):
         )
 
         self.assertEqual(
-            updated.phone_number,
+            updated.phone,
             "+923111234567",
         )
 
         self.assertEqual(
             updated.role_id,
-            self.role_ids["INSTRUCTOR"],
+            2,
         )
 
         self.assertFalse(
@@ -412,8 +400,8 @@ class PutUserUseCaseTests(unittest.TestCase):
                 UserDataInterface(
                     name="User A",
                     email="a@studio.com",
-                    phone_number="+923001234567",
-                    role_id=self.role_ids["LEARNER"],
+                    phone="+923001234567",
+                    role_id=3,
                 )
             )
 
@@ -440,7 +428,7 @@ class PutUserUseCaseTests(unittest.TestCase):
         )
 
         self.assertEqual(
-            stored_user_b.phone_number,
+            stored_user_b.phone,
             "+923001234568",
         )
 

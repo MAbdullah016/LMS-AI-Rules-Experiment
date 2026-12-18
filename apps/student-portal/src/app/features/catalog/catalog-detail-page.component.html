@@ -1,0 +1,34 @@
+<lms-portal-header title="AI Capacity Building LMS" />
+
+<main class="catalog-detail">
+  <p class="catalog-detail__back">
+    <a routerLink="/courses">Back to course catalog</a>
+  </p>
+
+  @if (detailPhase() === 'loading') {
+    <p class="lms-muted" role="status">Loading course…</p>
+  } @else if (detailPhase() === 'error') {
+    <p class="lms-muted">We could not load this course.</p>
+    <div class="catalog-detail__actions">
+      <lms-button size="sm" type="button" (click)="load()">Retry</lms-button>
+    </div>
+  } @else if (detailPhase() === 'notFound') {
+    <p class="lms-muted">This course is not available.</p>
+  } @else {
+  @let c = course();
+  @if (c) {
+    <h1 class="lms-title">{{ c.title }}</h1>
+    <p class="lms-muted catalog-detail__vendor">{{ c.vendor_name }}</p>
+    @if (c.description) {
+      <p class="catalog-detail__description">{{ c.description }}</p>
+    }
+    @if (c.vue_exam_number) {
+      <p class="catalog-detail__vue">Exam {{ c.vue_exam_number }}</p>
+    }
+    <p class="catalog-detail__grade">{{ c.passing_grade_label }}</p>
+    <div class="catalog-detail__actions">
+      <lms-button size="sm" type="button" (click)="apply()">Apply</lms-button>
+    </div>
+  }
+  }
+</main>

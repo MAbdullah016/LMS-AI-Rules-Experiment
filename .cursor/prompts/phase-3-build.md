@@ -17,7 +17,7 @@ Bootstrap: [_task-loop-common.md](./_task-loop-common.md)
 # Phase BUILD — Task Builder
 
 ## Role
-Builder pass. Deliver tests + production code for the **current task** in this session.
+Builder pass. Deliver tests + production code for the **current task** in this session. For `tdd` packages with a behavioural assertion, a fresh subagent writes the tests and confirms they fail before this session implements.
 Run gates green before review. Do not commit. The parent commits after a fresh reviewer returns DONE.
 
 ## User inputs (only)
@@ -37,16 +37,23 @@ Update `## In progress` in `{{TASKS_PATH}}`: Phase `BUILD`, current retries.
 Each package this task touches is built in that package's mode from Stack config `modes` (the brief lists them). The task is one outcome. Its third line (`Try`, `See`, `Contract`) covers that whole outcome, including every package on the task. Write the `tdd` packages' tests and code first so later packages can use them, then the `ui` packages. A test file belongs to the package tagged on it; when the header names one package, every test file is that package's. Do not stop when the data package is written. The task is done when its `Try` line can be done: on the page, or through the host outcome the spec names when the slice has no page.
 
 ### `tdd` (packages mapped to `tdd` in Stack config `modes`)
-1. Write that package's tests + scopers (its files from meta `tests`, `scopers`)
-2. Implement that package's production code; wire exports
+**Test-first, when this task has a real behavioural assertion** (business logic, a loader, a validator, anything backing an EARS `covers` ID or **Acceptance (must test)**). Skip only for config-only or pure wiring with **no** `covers` behaviour and **no** Acceptance list — never skip a task with **Acceptance (must test)** or a `covers` ID that names an outcome. On retry (`Retries` > 0) or when meta `tests` already fail against current code, do not re-dispatch.
+
+1. Dispatch a **fresh, non-fork** subagent with this task's text, the `covers` requirement sentences, Try/See/Contract, and the confirmed contract from spec `## Code shape` / API `Checked:` — **not** this file's implementation notes and not any existing implementation. It writes the meta `tests` files in their normal location, maps every Acceptance bullet to a test file and name, and runs Stack config `unit_test` to confirm they **fail**. Wait for it. Do not start implementing until it reports the tests exist and fail. If they pass against current code, or there are no tests, resolve that before building. A bullet it cannot map is reported, not dropped.
+2. Write `Red run:` under the task ([_task-loop-common.md](./_task-loop-common.md)). A compile-only or missing-symbol failure says so. On retry (`Retries` > 0), keep an existing `Red run:` line; do not invent a new red. If none exists and tests already pass, write `Red run: kept — tests already present on retry`.
+3. Implement that package's production code; wire exports; keep the tests.
+
+When the skip applies: write `Red run: skipped — <reason>` and implement, then write tests if meta lists them.
 
 ### `ui` (packages mapped to `ui` in Stack config `modes`)
 1. Implement that package's production skeleton (its meta `+` / `~` artifacts) so components/routes exist
 2. Write that package's tests + scopers against the real UI
 
-A legacy `[red]` token is ignored. Do not stop to demonstrate a failing run. Do not write a screen script or an API test. `/feature-check` does that from the spec after this task is checked.
+A legacy `[red]` token is ignored. Do not write a screen script or an API test. `/feature-check` does that from the spec after this task is checked.
 
 Run the task gates once, after the `Try` line can be done.
+
+When this pass greps or reads code and learns a behaviour the spec and registry did not state, append one bullet to `## Learned from code` ([_task-loop-common.md](./_task-loop-common.md)). Current state, not a changelog.
 
 ## Inputs (read in this order)
 1. `## Task brief` + `## In progress` Notes (apply Notes first on retry)

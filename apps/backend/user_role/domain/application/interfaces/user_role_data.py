@@ -1,8 +1,9 @@
-from dataclasses import dataclass
-from typing import Optional
 
-@dataclass
+
+
 class UserRoleDataInterface:
-    id: Optional[int] = None
-    code: Optional[str] = None
-    label: Optional[str] = None
+    def __init__(self, id = None, code=None, label=None):
+        self.id = id
+        self.code = code
+        self.label = label 
+        

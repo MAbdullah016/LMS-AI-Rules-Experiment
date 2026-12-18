@@ -17,7 +17,7 @@ Do not document the target screen's unbuilt work in the registry.
 
 ## Screen template skeleton
 
-If `docs/screens/_template.md` has no `## Code shape`, no `## Legacy behaviour`, or no `## States`, or still puts `## Fit` and EARS category headings in the pruned shape, replace that skeleton in the same turn, before editing the spec. Shape only — no screen facts. Order: Metadata, Legacy behaviour, States, Summary, Layout, Code shape, Requirements, Navigation, API contracts; Mock data only when that screen has fixtures or an example. `## Split` is not part of the blank template. Phase 0 drafts stay lighter: no Summary, no Code shape.
+If `docs/screens/_template.md` has no `## Code shape`, no `## Legacy behaviour`, or no `## States`, or still puts `## Fit` and EARS category headings in the pruned shape, replace that skeleton in the same turn, before editing the spec. Shape only — no screen facts. Order: Metadata, Context, Legacy behaviour, States, Summary, Layout, Code shape, Requirements, Open Questions, Navigation, API contracts; Mock data only when that screen has fixtures or an example. `## Split` is not part of the blank template. Phase 0 drafts stay lighter: no Summary, no Code shape. They include Context (spoken checklist) and a draft `Open questions` heading; `/run-requirements` replaces that heading with `## Open Questions`.
 
 ## Registry update template
 

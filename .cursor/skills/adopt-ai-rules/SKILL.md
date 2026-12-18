@@ -57,7 +57,7 @@ test -d docs/prompts && echo "docs/prompts: yes" || echo "docs/prompts: no"
 - **UPDATE** — submodule + symlink OK; user wants latest `main` or relink after clone.
 - **REPAIR** — submodule present but `.cursor` missing, broken symlink, missing `ai-rules-sync/`, or stale registry paths.
 
-Registry readiness is **report-only**: list each missing core file / Stack config key / topic file with the expected path. Do not author them here (product conventions are the product's to write — point at the bootstrap prompt's Stack config step). Until they exist, the `/run-*` commands stop at preflight.
+Registry readiness is **report-only**: list each missing core file / Stack config key / topic file with the expected path. Do not author them here (product conventions are the product's to write — point at `/wire-e2e-preflight` for missing `scenario_test`, `e2e_dir`, `e2e_test`, Playwright, or testing-topic saved screen-script rules; bootstrap prompt for full greenfield registry). Until they exist, the `/run-*` commands stop at preflight.
 
 If `dry-run`, print state + planned steps + `rg` hits for `docs/prompts|run-sync-bootstrap|run-delivery` (exclude `node_modules`, `.git`, `ai-rules`), then **stop**.
 

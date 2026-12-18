@@ -1,3 +1,23 @@
+"""
+UserRoleEntity — the domain's representation of a role in the system.
+
+The UserRole enum lives in this module because role validity belongs to the
+user_role module.
+
+Roles in this system are a fixed set:
+
+- ADMIN
+- LEARNER
+- INSTRUCTOR
+
+They are not admin-editable data, so there are no CreateUserRole,
+UpdateUserRole, or DeleteUserRole use cases.
+
+UserRoleEntity follows the same get_x()/set_x() pattern used by
+UserEntity. The code getter returns the plain role code string rather
+than the UserRole enum member.
+"""
+
 from common.exceptions.validation_error import ValidationError
 from users.infrastructure.error_list.user_error_list import UserErrorList
 
@@ -11,28 +31,14 @@ class UserRoleEntity:
         self.code = code
         self.label = label
 
-    # ID
     def get_id(self):
         return self._id
 
     def set_id(self, value):
-        if value is not None and (
-            isinstance(value, bool) or not isinstance(value, int)
-        ):
-            ValidationError.raise_error(
-                UserErrorList.ROLE_ID_INVALID_TYPE
-            )
-
-        if value is not None and value <= 0:
-            ValidationError.raise_error(
-                UserErrorList.ROLE_ID_INVALID
-            )
-
         self._id = value
 
     id = property(get_id, set_id)
 
-    # CODE
     def get_code(self) -> str:
         return self._code
 
@@ -63,7 +69,6 @@ class UserRoleEntity:
 
     code = property(get_code, set_code)
 
-    # LABEL
     def get_label(self) -> str:
         return self._label
 

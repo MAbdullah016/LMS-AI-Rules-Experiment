@@ -62,19 +62,7 @@
                 }
               </a>
             } @else {
-              <button
-                type="button"
-                role="menuitem"
-                class="menu__item"
-                [disabled]="item.disabled"
-                [attr.aria-disabled]="item.disabled ? 'true' : null"
-                (click)="choose(item.id)"
-              >
-                {{ item.label }}
-                @if (item.hint) {
-                  <span class="menu__hint">{{ item.hint }}</span>
-                }
-              </button>
+              <button type="button" role="menuitem" class="menu__item" (click)="choose(item.id)">{{ item.label }}</button>
             }
           }
         </div>

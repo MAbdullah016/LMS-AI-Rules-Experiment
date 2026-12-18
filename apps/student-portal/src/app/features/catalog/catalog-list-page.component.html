@@ -1,0 +1,33 @@
+<lms-portal-header title="AI Capacity Building LMS" />
+
+<main class="catalog-list">
+  <h1 class="lms-title">Course catalog</h1>
+
+  @if (listPhase() === 'loading') {
+    <p class="lms-muted" role="status">Loading courses…</p>
+  } @else if (listPhase() === 'error') {
+    <p class="lms-muted">We could not load the course catalog.</p>
+    <div class="catalog-list__actions">
+      <lms-button size="sm" type="button" (click)="load()">Retry</lms-button>
+    </div>
+  } @else if (listPhase() === 'empty') {
+    <p class="lms-muted">No courses are available right now.</p>
+  } @else {
+    <div class="lms-grid-3 catalog-list__cards">
+      @for (course of visibleCourses(); track course.id) {
+        <article class="lms-card catalog-list__card">
+          <h2 class="catalog-list__title">{{ course.title }}</h2>
+          <p class="lms-muted catalog-list__vendor">{{ course.vendor_name }}</p>
+          @if (course.vue_exam_number) {
+            <p class="catalog-list__vue">Exam {{ course.vue_exam_number }}</p>
+          }
+          <p class="catalog-list__grade">{{ course.passing_grade_label }}</p>
+          <div class="catalog-list__actions catalog-list__actions--row">
+            <lms-button size="sm" type="button" (click)="view(course)">View</lms-button>
+            <lms-button size="sm" type="button" (click)="apply(course)">Apply</lms-button>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</main>

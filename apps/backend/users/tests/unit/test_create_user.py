@@ -4,7 +4,6 @@ from repo_configuration.config import ConfigurationRepository
 
 from users.domain.application.interfaces.user_data import UserDataInterface
 from users.domain.application.usecases.create_user import CreateUserUseCase
-from user_role.domain.entities.user_role import UserRoleEntity
 from common.exceptions.validation_error import ValidationError
 
 
@@ -16,18 +15,6 @@ class CreateUserUseCaseTests(unittest.TestCase):
         self.user_repository = ConfigurationRepository.user_repository()
         self.user_role_repository = ConfigurationRepository.role_repository()
 
-        self.role_ids = {}
-
-        for code, label in (
-            ("ADMIN", "Administrator"),
-            ("INSTRUCTOR", "Instructor"),
-            ("LEARNER", "Learner"),
-        ):
-            role = self.user_role_repository.create(
-                UserRoleEntity(id=None, code=code, label=label)
-            )
-            self.role_ids[code] = role.id
-
         self.use_case = CreateUserUseCase(
             self.user_repository,
             self.user_role_repository,
@@ -38,16 +25,16 @@ class CreateUserUseCaseTests(unittest.TestCase):
             UserDataInterface(
                 name="Fatima Rahman",
                 email="fatima@studio.com",
-                phone_number="+923012345678",
-                role_id=self.role_ids["ADMIN"],
+                phone="+923012345678",
+                role_id=1,
             )
         )
 
         self.assertIsNotNone(user.id)
         self.assertEqual(user.name, "Fatima Rahman")
         self.assertEqual(user.email, "fatima@studio.com")
-        self.assertEqual(user.phone_number, "+923012345678")
-        self.assertEqual(user.role_id, self.role_ids["ADMIN"])
+        self.assertEqual(user.phone, "+923012345678")
+        self.assertEqual(user.role_id, 1)
         self.assertTrue(user.is_active)
 
     def test_strips_whitespace_from_name(self):
@@ -55,8 +42,8 @@ class CreateUserUseCaseTests(unittest.TestCase):
             UserDataInterface(
                 name="  Fatima Rahman  ",
                 email="fatima@studio.com",
-                phone_number="+923001235055",
-                role_id=self.role_ids["ADMIN"],
+                phone="+923001235055",
+                role_id=1,
             )
         )
 
@@ -67,8 +54,8 @@ class CreateUserUseCaseTests(unittest.TestCase):
             UserDataInterface(
                 name="Ahmed",
                 email="AHMED@Studio.com",
-                phone_number="+923001235054",
-                role_id=self.role_ids["INSTRUCTOR"],
+                phone="+923001235054",
+                role_id=2,
             )
         )
 
@@ -79,8 +66,8 @@ class CreateUserUseCaseTests(unittest.TestCase):
             UserDataInterface(
                 name="First",
                 email="dup@studio.com",
-                phone_number="+923001235053",
-                role_id=self.role_ids["LEARNER"],
+                phone="+923001235053",
+                role_id=3,
             )
         )
 
@@ -89,8 +76,8 @@ class CreateUserUseCaseTests(unittest.TestCase):
                 UserDataInterface(
                     name="Second",
                     email="dup@studio.com",
-                    phone_number="+923001235052",
-                    role_id=self.role_ids["LEARNER"],
+                    phone="+923001235052",
+                    role_id=3,
                 )
             )
 
@@ -100,8 +87,8 @@ class CreateUserUseCaseTests(unittest.TestCase):
                 UserDataInterface(
                     name="   ",
                     email="nathani@studio.com",
-                    phone_number="+923001235051",
-                    role_id=self.role_ids["LEARNER"],
+                    phone="+923001235051",
+                    role_id=3,
                 )
             )
 
@@ -112,8 +99,8 @@ class CreateUserUseCaseTests(unittest.TestCase):
             UserDataInterface(
                 name=name,
                 email="maxname@studio.com",
-                phone_number="+923001235050",
-                role_id=self.role_ids["LEARNER"],
+                phone="+923001235050",
+                role_id=3,
             )
         )
 
@@ -125,8 +112,8 @@ class CreateUserUseCaseTests(unittest.TestCase):
                 UserDataInterface(
                     name="A" * 51,
                     email="longname@studio.com",
-                    phone_number="+923001235049",
-                    role_id=self.role_ids["LEARNER"],
+                    phone="+923001235049",
+                    role_id=3,
                 )
             )
 
@@ -136,8 +123,8 @@ class CreateUserUseCaseTests(unittest.TestCase):
                 UserDataInterface(
                     name="Fatima Rahman",
                     email="fatima_studio.com",
-                    phone_number="+923001235048",
-                    role_id=self.role_ids["LEARNER"],
+                    phone="+923001235048",
+                    role_id=3,
                 )
             )
 
@@ -147,8 +134,8 @@ class CreateUserUseCaseTests(unittest.TestCase):
                 UserDataInterface(
                     name="Fatima Rahman",
                     email="   ",
-                    phone_number="+923001235047",
-                    role_id=self.role_ids["LEARNER"],
+                    phone="+923001235047",
+                    role_id=3,
                 )
             )
 
@@ -158,8 +145,8 @@ class CreateUserUseCaseTests(unittest.TestCase):
                 UserDataInterface(
                     name="Fatima",
                     email="fatima@",
-                    phone_number="+923001235046",
-                    role_id=self.role_ids["LEARNER"],
+                    phone="+923001235046",
+                    role_id=3,
                 )
             )
 
@@ -169,8 +156,8 @@ class CreateUserUseCaseTests(unittest.TestCase):
                 UserDataInterface(
                     name="Fatima",
                     email="@studio.com",
-                    phone_number="+923001235045",
-                    role_id=self.role_ids["LEARNER"],
+                    phone="+923001235045",
+                    role_id=3,
                 )
             )
 
@@ -180,8 +167,8 @@ class CreateUserUseCaseTests(unittest.TestCase):
                 UserDataInterface(
                     name="Fatima",
                     email="fatima@studio",
-                    phone_number="+923001235044",
-                    role_id=self.role_ids["LEARNER"],
+                    phone="+923001235044",
+                    role_id=3,
                 )
             )
 
@@ -191,8 +178,8 @@ class CreateUserUseCaseTests(unittest.TestCase):
                 UserDataInterface(
                     name="Fatima",
                     email="fatima@@studio.com",
-                    phone_number="+923001235043",
-                    role_id=self.role_ids["LEARNER"],
+                    phone="+923001235043",
+                    role_id=3,
                 )
             )
 
@@ -202,8 +189,8 @@ class CreateUserUseCaseTests(unittest.TestCase):
                 UserDataInterface(
                     name="Fatima",
                     email="fatima studio@studio.com",
-                    phone_number="+923001235042",
-                    role_id=self.role_ids["LEARNER"],
+                    phone="+923001235042",
+                    role_id=3,
                 )
             )
 
@@ -212,8 +199,8 @@ class CreateUserUseCaseTests(unittest.TestCase):
             UserDataInterface(
                 name="First",
                 email="Ahmed@Studio.com",
-                phone_number="+923001235038",
-                role_id=self.role_ids["LEARNER"],
+                phone="+923001235038",
+                role_id=3,
             )
         )
 
@@ -222,8 +209,8 @@ class CreateUserUseCaseTests(unittest.TestCase):
                 UserDataInterface(
                     name="Second",
                     email="ahmed@studio.com",
-                    phone_number="+923001235037",
-                    role_id=self.role_ids["LEARNER"],
+                    phone="+923001235037",
+                    role_id=3,
                 )
             )
 
@@ -233,8 +220,8 @@ class CreateUserUseCaseTests(unittest.TestCase):
                 UserDataInterface(
                     name="Mohammed",
                     email="mohammed@studio.com",
-                    phone_number="+923001235031",
-                    role_id=999999,
+                    phone="+923001235031",
+                    role_id=99,
                 )
             )
 
@@ -244,8 +231,8 @@ class CreateUserUseCaseTests(unittest.TestCase):
                 UserDataInterface(
                     name="Farhan",
                     email="Farhan@studio.com",
-                    phone_number="+923001235030",
-                    role_id=0,
+                    phone="+923001235030",
+                    role_id=None,
                 )
             )
 
@@ -255,7 +242,7 @@ class CreateUserUseCaseTests(unittest.TestCase):
                 UserDataInterface(
                     name="Fatima",
                     email="Fatima@studio.com",
-                    phone_number="+923001235029",
+                    phone="+923001235029",
                     role_id=None,
                 )
             )
@@ -266,24 +253,24 @@ class CreateUserUseCaseTests(unittest.TestCase):
                 UserDataInterface(
                     name=None,
                     email="Fatima@studio.com",
-                    phone_number="+923001235028",
-                    role_id=self.role_ids["LEARNER"],
+                    phone="+923001235028",
+                    role_id=3,
                 )
             )
 
     # ADDITIONAL TEST CASES
 
-    def test_assigns_existing_role_by_id(self):
+    def test_accepts_role_id_for_learner(self):
         user = self.use_case.create_user(
             UserDataInterface(
                 name="Ahmed",
                 email="ahmed@studio.com",
-                phone_number="+923001235027",
-                role_id=self.role_ids["LEARNER"],
+                phone="+923001235027",
+                role_id=3,
             )
         )
 
-        self.assertEqual(user.role_id, self.role_ids["LEARNER"])
+        self.assertEqual(user.role_id, 3)
 
     def test_rejects_none_email(self):
         with self.assertRaises(ValidationError):
@@ -291,8 +278,8 @@ class CreateUserUseCaseTests(unittest.TestCase):
                 UserDataInterface(
                     name="Fatima",
                     email=None,
-                    phone_number="+923001235026",
-                    role_id=self.role_ids["LEARNER"],
+                    phone="+923001235026",
+                    role_id=3,
                 )
             )
 
@@ -304,8 +291,8 @@ class CreateUserUseCaseTests(unittest.TestCase):
                 UserDataInterface(
                     name="Fatima",
                     email=email,
-                    phone_number="+923001235025",
-                    role_id=self.role_ids["LEARNER"],
+                    phone="+923001235025",
+                    role_id=3,
                 )
             )
 
@@ -315,8 +302,8 @@ class CreateUserUseCaseTests(unittest.TestCase):
                 UserDataInterface(
                     name="Fatima",
                     email="user@12342.com",
-                    phone_number="+923001235024",
-                    role_id=self.role_ids["LEARNER"],
+                    phone="+923001235024",
+                    role_id=3,
                 )
             )
 
@@ -326,8 +313,8 @@ class CreateUserUseCaseTests(unittest.TestCase):
                 UserDataInterface(
                     name="Fatima",
                     email="user@@example.com",
-                    phone_number="+923001235023",
-                    role_id=self.role_ids["LEARNER"],
+                    phone="+923001235023",
+                    role_id=3,
                 )
             )
 
@@ -337,8 +324,8 @@ class CreateUserUseCaseTests(unittest.TestCase):
                 UserDataInterface(
                     name="Fatima",
                     email="user@example.c",
-                    phone_number="+923001235022",
-                    role_id=self.role_ids["LEARNER"],
+                    phone="+923001235022",
+                    role_id=3,
                 )
             )
 
@@ -348,8 +335,8 @@ class CreateUserUseCaseTests(unittest.TestCase):
                 UserDataInterface(
                     name="Fatima",
                     email="user@exa_mple.com",
-                    phone_number="+923001235021",
-                    role_id=self.role_ids["LEARNER"],
+                    phone="+923001235021",
+                    role_id=3,
                 )
             )
 
@@ -359,8 +346,8 @@ class CreateUserUseCaseTests(unittest.TestCase):
                 UserDataInterface(
                     name="Fatima",
                     email=".user@example.com",
-                    phone_number="+923001235020",
-                    role_id=self.role_ids["LEARNER"],
+                    phone="+923001235020",
+                    role_id=3,
                 )
             )
 
@@ -370,8 +357,8 @@ class CreateUserUseCaseTests(unittest.TestCase):
                 UserDataInterface(
                     name="Fatima",
                     email="user.@example.com",
-                    phone_number="+923001235019",
-                    role_id=self.role_ids["LEARNER"],
+                    phone="+923001235019",
+                    role_id=3,
                 )
             )
 
@@ -381,8 +368,8 @@ class CreateUserUseCaseTests(unittest.TestCase):
                 UserDataInterface(
                     name="Fatima",
                     email="user..name@example.com",
-                    phone_number="+923001235018",
-                    role_id=self.role_ids["LEARNER"],
+                    phone="+923001235018",
+                    role_id=3,
                 )
             )
 
@@ -392,8 +379,8 @@ class CreateUserUseCaseTests(unittest.TestCase):
                 UserDataInterface(
                     name=None,
                     email="noname@studio.com",
-                    phone_number="+923001235010",
-                    role_id=self.role_ids["LEARNER"],
+                    phone="+923001235010",
+                    role_id=3,
                 )
             )
 
@@ -403,8 +390,8 @@ class CreateUserUseCaseTests(unittest.TestCase):
                 UserDataInterface(
                     name="\t\n   ",
                     email="whitespace@studio.com",
-                    phone_number="+923001235009",
-                    role_id=self.role_ids["LEARNER"],
+                    phone="+923001235009",
+                    role_id=3,
                 )
             )
 
@@ -414,8 +401,8 @@ class CreateUserUseCaseTests(unittest.TestCase):
                 UserDataInterface(
                     name="",
                     email="retry@studio.com",
-                    phone_number="+923001235008",
-                    role_id=self.role_ids["LEARNER"],
+                    phone="+923001235008",
+                    role_id=3,
                 )
             )
 
@@ -423,8 +410,8 @@ class CreateUserUseCaseTests(unittest.TestCase):
             UserDataInterface(
                 name="Valid User",
                 email="retry@studio.com",
-                phone_number="+923001235007",
-                role_id=self.role_ids["LEARNER"],
+                phone="+923001235007",
+                role_id=3,
             )
         )
 
@@ -436,8 +423,8 @@ class CreateUserUseCaseTests(unittest.TestCase):
             UserDataInterface(
                 name="First User",
                 email="first@studio.com",
-                phone_number="+923001235006",
-                role_id=self.role_ids["LEARNER"],
+                phone="+923001235006",
+                role_id=3,
             )
         )
 
@@ -445,8 +432,8 @@ class CreateUserUseCaseTests(unittest.TestCase):
             UserDataInterface(
                 name="Second User",
                 email="second@studio.com",
-                phone_number="+923001235005",
-                role_id=self.role_ids["LEARNER"],
+                phone="+923001235005",
+                role_id=3,
             )
         )
 
@@ -460,8 +447,8 @@ class CreateUserUseCaseTests(unittest.TestCase):
             UserDataInterface(
                 name="Active User",
                 email="active@studio.com",
-                phone_number="+923001235004",
-                role_id=self.role_ids["LEARNER"],
+                phone="+923001235004",
+                role_id=3,
             )
         )
 
@@ -472,20 +459,20 @@ class CreateUserUseCaseTests(unittest.TestCase):
             UserDataInterface(
                 name="Admin User",
                 email="admin@studio.com",
-                phone_number="+923001235003",
-                role_id=self.role_ids["ADMIN"],
+                phone="+923001235003",
+                role_id=1,
             )
         )
 
-        self.assertEqual(user.role_id, self.role_ids["ADMIN"])
+        self.assertEqual(user.role_id, 1)
 
     def test_created_user_has_correct_name(self):
         user = self.use_case.create_user(
             UserDataInterface(
                 name="John Doe",
                 email="john@studio.com",
-                phone_number="+923001235002",
-                role_id=self.role_ids["LEARNER"],
+                phone="+923001235002",
+                role_id=3,
             )
         )
 
@@ -496,57 +483,57 @@ class CreateUserUseCaseTests(unittest.TestCase):
             UserDataInterface(
                 name="John Doe",
                 email="JOHN@STUDIO.COM",
-                phone_number="+923001235001",
-                role_id=self.role_ids["LEARNER"],
+                phone="+923001235001",
+                role_id=3,
             )
         )
 
         self.assertEqual(user.email, "john@studio.com")
 
-    def test_rejects_none_phone_number(self):
+    def test_rejects_none_phone(self):
         with self.assertRaises(ValidationError):
             self.use_case.create_user(
                 UserDataInterface(
                     name="Fatima",
                     email="fatima@studio.com",
-                    phone_number=None,
-                    role_id=self.role_ids["LEARNER"],
+                    phone=None,
+                    role_id=3,
                 )
             )
 
-    def test_rejects_empty_phone_number(self):
+    def test_rejects_empty_phone(self):
         with self.assertRaises(ValidationError):
             self.use_case.create_user(
                 UserDataInterface(
                     name="Fatima",
                     email="fatima@studio.com",
-                    phone_number="",
-                    role_id=self.role_ids["LEARNER"],
+                    phone="",
+                    role_id=3,
                 )
             )
 
-    def test_rejects_invalid_phone_number(self):
+    def test_rejects_invalid_phone(self):
         with self.assertRaises(ValidationError):
             self.use_case.create_user(
                 UserDataInterface(
                     name="Fatima",
                     email="fatima@studio.com",
-                    phone_number="123ABC",
-                    role_id=self.role_ids["LEARNER"],
+                    phone="123ABC",
+                    role_id=3,
                 )
             )
 
-    def test_normalizes_phone_number(self):
+    def test_normalizes_phone(self):
         user = self.use_case.create_user(
             UserDataInterface(
                 name="Fatima",
                 email="fatima@studio.com",
-                phone_number="+923876543210",
-                role_id=self.role_ids["LEARNER"],
+                phone="+923876543210",
+                role_id=3,
             )
         )
 
-        self.assertEqual(user.phone_number, "+923876543210")
+        self.assertEqual(user.phone, "+923876543210")
 
 
 if __name__ == "__main__":

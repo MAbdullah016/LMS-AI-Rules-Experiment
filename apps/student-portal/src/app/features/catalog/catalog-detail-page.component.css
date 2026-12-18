@@ -1,0 +1,24 @@
+.catalog-detail {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+.catalog-detail__back {
+  margin: 0 0 16px;
+}
+
+.catalog-detail__back a {
+  color: inherit;
+}
+
+.catalog-detail__vendor,
+.catalog-detail__description,
+.catalog-detail__vue,
+.catalog-detail__grade {
+  margin: 8px 0 0;
+}
+
+.catalog-detail__actions {
+  margin-top: 24px;
+}

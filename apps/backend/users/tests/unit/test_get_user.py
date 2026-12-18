@@ -1,4 +1,3 @@
-
 import unittest
 from unittest.mock import patch, sentinel
 
@@ -10,7 +9,6 @@ from users.domain.application.usecases.get_user import GetUserUseCase
 from common.exceptions.validation_error import ValidationError
 from common.pagination.pagination import PaginatedQuery
 from users.domain.application.usecases.boundaries.user_boundaries import UserBoundaries
-from user_role.domain.entities.user_role import UserRoleEntity
 
 
 class GetUserUseCaseTests(unittest.TestCase):
@@ -20,7 +18,6 @@ class GetUserUseCaseTests(unittest.TestCase):
 
         self.repository = ConfigurationRepository.user_repository()
         self.role_repository = ConfigurationRepository.role_repository()
-        self.role_ids = self.create_roles()
 
         self.created = CreateUserUseCase(
             self.repository,
@@ -29,27 +26,12 @@ class GetUserUseCaseTests(unittest.TestCase):
             UserDataInterface(
                 name="Ahmed Khan",
                 email="ahmed@studio.com",
-                phone_number="+923001234567",
-                role_id=self.role_ids["INSTRUCTOR"],
+                phone="+923001234567",
+                role_id=2,
             )
         )
 
         self.use_case = GetUserUseCase(self.repository)
-
-    def create_roles(self):
-        role_ids = {}
-
-        for code, label in (
-            ("ADMIN", "Administrator"),
-            ("INSTRUCTOR", "Instructor"),
-            ("LEARNER", "Learner"),
-        ):
-            role = self.role_repository.create(
-                UserRoleEntity(id=None, code=code, label=label)
-            )
-            role_ids[code] = role.id
-
-        return role_ids
 
     def test_returns_existing_user(self):
         user = self.use_case.get_user(self.created.id)
@@ -75,20 +57,20 @@ class GetUserUseCaseTests(unittest.TestCase):
             "Ahmed Khan",
         )
 
-    def test_returns_user_with_correct_phone_number(self):
+    def test_returns_user_with_correct_phone(self):
         user = self.use_case.get_user(self.created.id)
 
         self.assertEqual(
-            user.phone_number,
+            user.phone,
             "+923001234567",
         )
 
-    def test_returns_user_with_correct_role_id(self):
+    def test_returns_user_with_correct_role(self):
         user = self.use_case.get_user(self.created.id)
 
         self.assertEqual(
             user.role_id,
-            self.role_ids["INSTRUCTOR"],
+            2,
         )
 
     def test_returns_user_data_interface(self):
@@ -140,7 +122,6 @@ class GetUserUseCaseListTests(unittest.TestCase):
 
         self.repository = ConfigurationRepository.user_repository()
         self.role_repository = ConfigurationRepository.role_repository()
-        self.role_ids = self.create_roles()
 
         create = CreateUserUseCase(
             self.repository,
@@ -151,8 +132,8 @@ class GetUserUseCaseListTests(unittest.TestCase):
             UserDataInterface(
                 name="Admin One",
                 email="admin1@studio.com",
-                phone_number="+923001234568",
-                role_id=self.role_ids["ADMIN"],
+                phone="+923001234568",
+                role_id=1,
             )
         )
 
@@ -160,8 +141,8 @@ class GetUserUseCaseListTests(unittest.TestCase):
             UserDataInterface(
                 name="Instructor One",
                 email="instr1@studio.com",
-                phone_number="+923001234569",
-                role_id=self.role_ids["INSTRUCTOR"],
+                phone="+923001234569",
+                role_id=2,
             )
         )
 
@@ -169,8 +150,8 @@ class GetUserUseCaseListTests(unittest.TestCase):
             UserDataInterface(
                 name="Instructor Two",
                 email="instr2@studio.com",
-                phone_number="+923001234570",
-                role_id=self.role_ids["INSTRUCTOR"],
+                phone="+923001234570",
+                role_id=2,
             )
         )
 
@@ -178,27 +159,12 @@ class GetUserUseCaseListTests(unittest.TestCase):
             UserDataInterface(
                 name="Learner One",
                 email="learner1@studio.com",
-                phone_number="+923001234571",
-                role_id=self.role_ids["LEARNER"],
+                phone="+923001234571",
+                role_id=3,
             )
         )
 
         self.use_case = GetUserUseCase(self.repository)
-
-    def create_roles(self):
-        role_ids = {}
-
-        for code, label in (
-            ("ADMIN", "Administrator"),
-            ("INSTRUCTOR", "Instructor"),
-            ("LEARNER", "Learner"),
-        ):
-            role = self.role_repository.create(
-                UserRoleEntity(id=None, code=code, label=label)
-            )
-            role_ids[code] = role.id
-
-        return role_ids
 
     def test_lists_all_users(self):
         users = self.use_case.get_all_users()
@@ -244,21 +210,17 @@ class GetUserUseCaseListTests(unittest.TestCase):
             )
         )
 
-    def test_get_all_users_returns_correct_role_ids(self):
+    def test_get_all_users_returns_correct_roles(self):
         users = self.use_case.get_all_users()
 
-        role_ids = {
+        roles = {
             user.role_id
             for user in users
         }
 
         self.assertEqual(
-            role_ids,
-            {
-                self.role_ids["ADMIN"],
-                self.role_ids["INSTRUCTOR"],
-                self.role_ids["LEARNER"],
-            },
+            roles,
+            {1, 2, 3},
         )
 
     def test_raises_when_repository_returns_none(self):

@@ -9,13 +9,16 @@ class ApplicantOperations:
     def create_applicant(applicant: ApplicantEntity):
         return ApplicantModel.objects.create(
             user_id=applicant.user_id,
+            name=applicant.name,
+            email=applicant.email,
+            mobile=applicant.mobile,
             cnic=applicant.cnic,
             province=applicant.province,
             gender=applicant.gender,
             is_person_with_disability=applicant.is_person_with_disability,
             segment=applicant.segment,
             heard_about=applicant.heard_about,
-            application_status=applicant.application_status
+            application_status=applicant.application_status,
         )
 
     @staticmethod
@@ -31,6 +34,14 @@ class ApplicantOperations:
         return ApplicantModel.objects.get(cnic=cnic)
 
     @staticmethod
+    def get_applicant_by_email(email):
+        return ApplicantModel.objects.get(email__iexact=email.strip())
+
+    @staticmethod
+    def get_applicant_by_mobile(mobile):
+        return ApplicantModel.objects.get(mobile=mobile.strip())
+
+    @staticmethod
     def list_applicants_paginated(limit, offset):
         queryset = ApplicantModel.objects.order_by("-created_at", "id")
         total = queryset.count()
@@ -41,10 +52,13 @@ class ApplicantOperations:
     def update_applicant(applicant: ApplicantEntity):
         model = ApplicantModel.objects.get(pk=applicant.id)
 
-        if model.user_id != applicant.user_id:
+        if applicant.user_id is not None and model.user_id != applicant.user_id:
             UserModel.objects.get(pk=applicant.user_id)
 
         model.user_id = applicant.user_id
+        model.name = applicant.name
+        model.email = applicant.email
+        model.mobile = applicant.mobile
         model.cnic = applicant.cnic
         model.province = applicant.province
         model.gender = applicant.gender

@@ -16,7 +16,7 @@ type FieldName = 'fullName' | 'cnic' | 'email' | 'mobile' | 'province' | 'gender
 
 /** API field name (snake_case) -> form control. */
 const SERVER_FIELD: Record<string, FieldName> = {
-  full_name: 'fullName', cnic: 'cnic', email: 'email', mobile: 'mobile',
+  name: 'fullName', cnic: 'cnic', email: 'email', mobile: 'mobile',
   province: 'province', gender: 'gender', disability: 'disability', segment: 'segment', heard_about: 'heardAbout',
 };
 
@@ -103,7 +103,6 @@ export class RegisterComponent {
 
     if (res.status === 'success') {
       this.flow.applicant.set(payload);
-      this.flow.applicationStatus.set(res.data.application_status);
       await this.router.navigateByUrl('/apply/eligibility');
       return;
     }

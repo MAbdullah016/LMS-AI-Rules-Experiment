@@ -1,8 +1,8 @@
 import { registerRoute } from '../testRouter';
 import { loadApplicants, lookupApplicant } from '../applicantStore';
 
-// GET /api/v1/applicants/placement/ (token required)
-registerRoute('GET', '/api/v1/applicants/placement/', ({ auth }) => {
+// GET /api/v1/applicants/me/placement/ (token required)
+registerRoute('GET', '/api/v1/applicants/me/placement/', ({ auth }) => {
   const lookup = lookupApplicant(loadApplicants(), auth);
   if (!lookup.found) return lookup.result;
 

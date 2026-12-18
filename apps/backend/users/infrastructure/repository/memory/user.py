@@ -47,7 +47,7 @@ class InMemoryUserRepository:
     def list_all(self, role_id: Optional[int] = None) -> List[UserEntity]:
         users = list(self._users.values())
 
-        if role_id is not None:
+        if role_id:
             users = [user for user in users if user.role_id == role_id]
 
         return users
@@ -57,12 +57,6 @@ class InMemoryUserRepository:
         limit: int,
         offset: int,
     ) -> PaginatedEntityPage[UserEntity]:
-        """
-        Returns paginated users ordered by -created_at, id.
-
-        Count includes all stored users, including inactive users.
-        """
-
         ordered = self._ordered_users()
         total = len(ordered)
         page = ordered[offset:offset + limit]
@@ -77,9 +71,7 @@ class InMemoryUserRepository:
 
         existing.name = user.name
         existing.email = user.email
-        existing.cnic = user.cnic
-        existing.phone_number = user.phone_number
-        existing.gender = user.gender
+        existing.phone = user.phone
         existing.role_id = user.role_id
         existing.is_active = user.is_active
 
@@ -90,6 +82,10 @@ class InMemoryUserRepository:
         self._created_at.pop(user_id, None)
         self._passwords.pop(user_id, None)
         return user
+
+    def deactivate(self, user_id: int) -> UserEntity:
+        self._users[user_id].is_active = False
+        return self._users[user_id]
 
     def exists_by_role_id(self, role_id: int) -> bool:
         return any(user.role_id == role_id for user in self._users.values())
@@ -129,9 +125,6 @@ class InMemoryUserRepository:
     def set_password(self, user_id: int, password: str) -> UserEntity:
         self._passwords[user_id] = password
         return self._users[user_id]
-
-    def deactivate(self, user_id: int) -> UserEntity:
-        return self.delete(user_id)
 
     def clear(self) -> None:
         self._users.clear()

@@ -6,13 +6,6 @@ import { HELP_LINKS, ROLE_LABELS } from '@lms/utils';
 import { ApplyFlowService } from '../../features/apply/apply-flow.service';
 import { OrientationFlowService } from '../../features/orientation/orientation-flow.service';
 
-const LEARNER_MENU: readonly LmsMenuItem[] = [
-  { id: 'my-courses', label: 'My Courses' },
-  { id: 'progress', label: 'Progress & grades', disabled: true, hint: 'Soon' },
-  { id: 'notes', label: 'Notes', disabled: true, hint: 'Soon' },
-  { id: 'certificate', label: 'Certificate', disabled: true, hint: 'Soon' },
-];
-
 /**
  * The header every screen uses. It knows the session, so the user menu is the same everywhere:
  * - during the application (before the account exists) it shows just "Applicant", never the person's name;
@@ -58,14 +51,9 @@ export class PortalHeaderComponent {
     const u = this.user();
     return u && u.role !== 'APPLICANT' ? ROLE_LABELS[u.role] : '';
   });
-  protected readonly userItems = computed<readonly LmsMenuItem[]>(() => {
-    const u = this.user();
-    if (!u) return [{ id: 'sign-in', label: 'Sign in' }];
-    const signOutItem: LmsMenuItem = { id: 'sign-out', label: 'Sign out', divider: true };
-    // Learner menu: the learner destinations named in the proposal. Pages not built yet are shown but disabled.
-    if (u.role === 'LEARNER') return [...LEARNER_MENU, signOutItem];
-    return [signOutItem];
-  });
+  protected readonly userItems = computed<readonly LmsMenuItem[]>(() =>
+    this.user() ? [{ id: 'sign-out', label: 'Sign out', divider: true }] : [{ id: 'sign-in', label: 'Sign in' }],
+  );
 
   constructor() {
     const off = tokenStore.onSessionChange(() => this.user.set(tokenStore.getUser()));
@@ -79,6 +67,5 @@ export class PortalHeaderComponent {
       this.orientationFlow.step.set(1);
     }
     if (id === 'sign-out' || id === 'sign-in') await this.router.navigateByUrl('/sign-in');
-    if (id === 'my-courses') await this.router.navigateByUrl('/courses');
   }
 }

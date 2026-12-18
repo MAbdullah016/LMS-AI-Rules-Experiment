@@ -15,10 +15,6 @@ class UserAuthentication(models.Model):
     used_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
-    # JWT Blacklist fields
-    jti = models.CharField(max_length=255, null=True, blank=True, unique=True)
-    is_blacklisted = models.BooleanField(default=False)
-
     class Meta:
         db_table = "user_authentication"
         ordering = ["-created_at"]

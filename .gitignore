@@ -4,25 +4,4 @@ out-tsc/
 .angular/
 .env
 .DS_Store
-
-# Python
-__pycache__/
-*.py[cod]
-*.pyo
-
-# Virtual environments
-.venv/
-venv/
-env/
-
-# Django database
-*.sqlite3
-*.db
-
-# Python testing
-.pytest_cache/
-.coverage
-htmlcov/
-
-# Logs
-*.log
+.cursor/

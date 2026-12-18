@@ -35,6 +35,34 @@
       "password": "Abc@12345",
       "status": "ACTIVE",
       "first_login": true
+    },
+    {
+      "user_id": 5,
+      "name": "Ammar",
+      "role": "LEARNER",
+      "email": "ammar@gmail.com",
+      "cnic": "65746-7567575-6",
+      "password": "Ali@54321",
+      "status": "ACTIVE",
+      "first_login": true
+    },
+    {
+      "user_id": 6,
+      "name": "Raya Returning",
+      "role": "LEARNER",
+      "email": "returning@example.com",
+      "password": "Learner@123",
+      "first_login": false
+    },
+    {
+      "user_id": 7,
+      "name": "Ali",
+      "role": "LEARNER",
+      "email": "ali@gmail.com",
+      "cnic": "34363-6534356-4",
+      "password": "Ali@54321",
+      "status": "ACTIVE",
+      "first_login": true
     }
   ]
 }

@@ -9,5 +9,5 @@ export interface AssessmentQuestionsResponse {
 /** POST API_URL.APPLICANTS.SUBMIT_ASSESSMENT */
 export interface SubmitAssessmentResponse {
   applicant_id: number;
-  application_status: ApplicationStatus;
+  status: ApplicationStatus;
 }

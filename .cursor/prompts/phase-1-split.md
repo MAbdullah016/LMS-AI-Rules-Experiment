@@ -27,6 +27,7 @@ Follow `.cursor/prompts/_registry-contract.md` for `/run-split`: core registry f
 Read {{TARGET_SPEC_PATH}}.
 
 - No `## Requirements`, or no `R-{RefKey}-##` IDs → stop. `/run-requirements` runs first.
+- An `## Open Questions` bullet other than `- None.` without `**Answered:**` → stop. `/run-requirements` runs first.
 - A legacy row in `## Legacy behaviour` is on neither `Covered:` nor `Out of scope:` → stop. That row is still an open question.
 - `Split from:` is present → stop. This spec is already a piece. To split differently, re-split the parent.
 - `## Code shape` is present and `## Split` is absent → the spec was designed before this gate. When it is one coherent behaviour, write `Status: Not split` and the reason `Design is already on this file`. Do not delete the design sections. **Next** is `/run-decompose` on this spec. When the checks say it is several pieces, ask before deleting those sections. Do not delete them unless the user chooses that in this session.

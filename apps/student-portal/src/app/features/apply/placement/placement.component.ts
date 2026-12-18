@@ -56,7 +56,6 @@ export class PlacementComponent {
 
     if (res.status === 'success') {
       this.flow.enrolment.set(res.data);
-      this.flow.applicationStatus.set(res.data.status); // ENROLLED or WAITLISTED
       await this.router.navigateByUrl('/apply/enrol');
     } else {
       this.confirmError.set(res.message);

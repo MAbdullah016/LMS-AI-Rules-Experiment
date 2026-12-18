@@ -2,13 +2,14 @@
 name: feature-check
 description: >-
   Grade the last checked task of one feature, screen or API. A fresh session
-  grades that task against the spec. A check that runs without changing product
-  code is kept: a screen script via scenario_test, or an API test via
-  unit_test. Injected failures (network error, server error, slow connection)
-  are throwaway probes: run them, then delete them. Use when the user runs
-  /feature-check, or when /run-task says the next step is /feature-check. The
-  loop is /run-task then /feature-check until every task is saved or human.
-  /run-e2e is next only then.
+  grades that task against the spec. Derives a complete scenario list from the
+  task's diff (every changed hunk accounted for; Expected from the spec), then
+  keeps a check that runs without changing product code: a screen script via
+  scenario_test, or an API test via unit_test. Injected failures (network error,
+  server error, slow connection) are throwaway probes: run them, then delete
+  them. Use when the user runs /feature-check, or when /run-task says the next
+  step is /feature-check. The loop is /run-task then /feature-check until every
+  task is saved or human. /run-e2e is next only then.
 disable-model-invocation: true
 argument-hint: "[spec path] [tasks path]"
 ---
@@ -19,11 +20,11 @@ The build does not write this exam, and this session did not build this task. Gr
 
 **Attach:** spec path + tasks path (e.g. `docs/screens/{role}/A-01b-example.md` and `docs/tasks/{role}/A01b-tasks.md`).
 
-Section shapes: [_task-loop-common.md](../../prompts/_task-loop-common.md) `## Feature check` and `## Human verify`. Preflight: [_registry-contract.md](../../prompts/_registry-contract.md).
+Section shapes: [_task-loop-common.md](../../prompts/_task-loop-common.md) `## Feature check`, `## Human verify`, and `## Scenarios`. Preflight: [_registry-contract.md](../../prompts/_registry-contract.md). Scenario derivation: [qa-scenarios.md](qa-scenarios.md). Row shape: [scenario-rows.md](scenario-rows.md).
 
 ## Preflight
 
-Follow `.cursor/prompts/_registry-contract.md` for `/feature-check`: core registry files, Stack config `unit_test`, spec + tasks, topic `testing`. When any task maps to `ui`, also `scenario_test` and `e2e_dir`. Anything missing → **stop and report**.
+Follow `.cursor/prompts/_registry-contract.md` for `/feature-check`: core registry files, Stack config `unit_test`, spec + tasks, topic `testing`. When any task maps to `ui`, also `scenario_test` and `e2e_dir`. Anything missing → **stop and report**. Next for E2E gaps: `/wire-e2e-preflight` in the product repo (not this skill).
 
 ## Bootstrap
 
@@ -39,26 +40,33 @@ Read `.cursor/prompts/_task-loop-common.md`. Derive screen ref and app from spec
 
 1. Spec: `## Summary`, `## States`, `## Layout`, `## Requirements`, API contracts.
 2. The task this run grades: its Try line, See line, and Contract.
-3. The code that task changed.
+3. The code in **this task's commit** (`{sha}^!`, same SHA as Scenarios). Do not read later tasks' commits as this exam.
 4. Registry topic `testing` — saved screen-file shape.
 5. Registry topic `dev-smoke`, when a task maps to `ui`. Read that topic. Do not read `## Task brief`. The task run deletes the brief before this skill starts.
 
 The builder's tests are not the exam. Do not change an assertion so it matches the current code.
 
+## Scenarios (before the exam)
+
+Read [qa-scenarios.md](qa-scenarios.md) and [scenario-rows.md](scenario-rows.md). Derive the list from **this task's commit** (SHA from [_task-loop-common.md](../../prompts/_task-loop-common.md) **Task commit** — `{sha}^!`). If that SHA cannot be resolved, **stop and report**. Do not use HEAD or the whole branch. Expected from the spec. Completeness ledger for every file in that commit. Fresh-agent check of the list: wait for it. Skip the subagent only for a handful of files in one package. If the subagent does not answer, write **not reviewed** under that task's `## Scenarios` heading and still sit the exam.
+
+Write or replace `## Scenarios` → `### {taskId}` in the tasks file. Then sit the exam.
+
 ## Breaks
 
 Before the first run, list the breaks. No fixed count.
 
-- Every failure, empty, and abandon state named in `## States`, `## Layout`, or the task Contract.
+- Every P0 and P1 `browser` or `api` row in `## Scenarios` for this task.
+- Every failure, empty, and abandon state named in `## States`, `## Layout`, or the task Contract, when this task can trigger it.
 - Any extra break the code will actually trigger. Name the file.
 
-Skip a break this task cannot trigger.
+Skip a break this task cannot trigger. A `human` scenario row is not a break here — it goes to `## Human verify`.
 
 ## Screen task
 
 A task whose header maps to `ui`.
 
-Write the saved script from the spec, then run it with Stack config `scenario_test` (`{app}` from spec Metadata, `{file}` the script). Do not invent a command. The script performs the Try line and asserts the See line, and every break a person can reach without an injected failure.
+Write the saved script from the spec, then run it with Stack config `scenario_test` (`{app}` from spec Metadata, `{file}` the script). Do not invent a command. The script performs the Try line and asserts the See line, every P0/P1 `browser` row for this task, and every break a person can reach without an injected failure.
 
 When the testing topic says this command needs a server already running, start Stack config `dev_server` first. When `dev_server` is missing, deduce it per `_registry-contract.md` (**Deduce, then record**). A `scenario_test` command that starts its own server does not get a second server. When the server cannot be started, that task is `human` with the reason. Do not leave it without a line.
 
@@ -72,7 +80,7 @@ Do not put an injected failure in that file. A network error, a server error, or
 
 A task whose header does not map to `ui`. Do not open a browser. Do not write a `scenario_test` file.
 
-Write a test that performs the Try line and asserts the See line and the Contract. Do not change product code to make it pass. Mirror an existing test in that package. Run it with Stack config `unit_test`. Keep the file. When the package has no test to mirror, that task is `human` with the reason. Do not leave it without a line.
+Write a test that performs the Try line and asserts the See line, the Contract, and every P0/P1 `api` row for this task. Do not change product code to make it pass. Mirror an existing test in that package. Run it with Stack config `unit_test`. Keep the file. When the package has no test to mirror, that task is `human` with the reason. Do not leave it without a line.
 
 A green run of the builder's own test file is not a pass. Do not put an injected failure in the kept file.
 
@@ -98,9 +106,9 @@ Write or replace this task's line in `## Feature check`. Leave every other line.
 
 - `- {taskId}: saved {path}` — a screen task or an API task. The real behaviour matched the spec. The test is kept. An injected failure is not in that file.
 - `- {taskId}: fail — {what the spec said and the run did not show}` — set that task to `- [ ]` in this same edit. Delete the test this run created for it.
-- `- {taskId}: human — {reason}` — this task cannot be checked here. Name the file.
+- `- {taskId}: human — {reason}` — this task cannot be checked here. Name the file. Always write at least one `## Human verify` line for that task (the same reason).
 
-Write or replace this task's lines in `## Human verify`. Leave lines for other tasks. One line per case a person must do. The line starts with the task id, then the reason the agent cannot be trusted, then the file. Use a line only when the run passed only because a mock answered, a real account is required, a real device is required, or the server-error gap above applies. Delete this task's old lines when this run finds no such case. Omit the section when no lines remain. A saved test does not go on this list.
+Write or replace this task's lines in `## Human verify`. Leave lines for other tasks. One line per case a person must do. The line starts with the task id, then the reason the agent cannot be trusted, then the file. Use a line when the run passed only because a mock answered, a real account is required, a real device is required, the server-error gap above applies, a `## Scenarios` row for this task is `human`, or this task's Feature check line is `human`. Delete this task's old lines when this run finds no such case **and** the line is not `human`. Omit the section when no lines remain. A saved test does not go on this list. A P0 `human` row still fails the task when the spec outcome cannot be checked at all and is not listed as a prerequisite in the ledger.
 
 Commit the kept tests, the tasks file, and `workflow.md` when this run recorded `dev_server`. Do not commit a probe. Do not commit a test for a `fail` or `human` task. Do not stage app code the build owns. When this run wrote no line and no test, do not commit. Subject: `test({Ref}): feature check` when a test is committed. When no test is committed, subject: `chore({Ref}): feature check`. Do not start `/run-task` or `/run-e2e` in this session.
 

@@ -8,8 +8,6 @@ ACTION_DELETED = "DELETED"
 ACTION_LOGIN = "LOGIN"
 ACTION_LOGOUT = "LOGOUT"
 ACTION_VALIDATION_FAILED = "VALIDATION_FAILED"
-ACTION_PASSWORD_CREATED = "PASSWORD_CREATED"
-ACTION_PASSWORD_RESET = "PASSWORD_RESET"
 
 
 # Activity Modules
@@ -18,10 +16,6 @@ MODULE_MAPPING = {
     "branches": ("BRANCHES", "branch", "a"),
     "instructors": ("INSTRUCTORS", "instructor", "an"),
     "classes": ("CLASSES", "class", "a"),
-    "user_role": ("USER_ROLE", "user role", "a"),
-    "applicants": ("APPLICANTS", "applicant", "an"),
-    "user_authentication": ("USER_AUTHENTICATION", "authentication", "an"),
-    "registration": ("REGISTRATION", "registration", "a"),
 }
 
 MODULE_BY_CODE = {
@@ -43,17 +37,10 @@ ACTION_NAMES = {
     ACTION_LOGIN: ("logged in", "login"),
     ACTION_LOGOUT: ("logged out", "logout"),
     ACTION_VALIDATION_FAILED: ("failed", "perform"),
-    ACTION_PASSWORD_CREATED: ("created a password for", "create"),
-    ACTION_PASSWORD_RESET: ("reset the password for", "reset"),
 }
 
 HTTP_METHOD_ACTIONS = {
     "POST": ACTION_CREATED,
     "PUT": ACTION_UPDATED,
     "DELETE": ACTION_DELETED,
-    
-    ("POST", "user_authentication-login"): ACTION_LOGIN,
-    ("POST", "user_authentication-logout"): ACTION_LOGOUT,
-    ("POST", "user_authentication-create-password"): ACTION_PASSWORD_CREATED,
-    ("POST", "user_authentication-reset-password"): ACTION_PASSWORD_RESET,
 }

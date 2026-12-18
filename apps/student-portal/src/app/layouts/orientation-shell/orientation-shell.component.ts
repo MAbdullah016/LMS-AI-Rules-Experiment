@@ -3,7 +3,7 @@ import { RouterOutlet } from '@angular/router';
 import { LmsSidebarLayoutComponent, LmsStepperComponent } from '@lms/ui';
 import { ORIENTATION_STEPS } from '@lms/utils';
 import { OrientationFlowService } from '../../features/orientation/orientation-flow.service';
-import { PortalHeaderComponent } from '@lms/features';
+import { PortalHeaderComponent } from '../portal-header/portal-header.component';
 
 @Component({
   selector: 'lms-orientation-shell',

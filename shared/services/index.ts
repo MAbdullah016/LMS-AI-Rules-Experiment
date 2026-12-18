@@ -9,6 +9,5 @@ export * from './handlers/eligibilityHandler';
 export * from './handlers/assessmentHandler';
 export * from './handlers/placementHandler';
 export * from './handlers/enrolmentHandler';
-export * from './handlers/learnerHandler';
-export * from './handlers/adminHandler';
-export * from './handlers/staffHandler';
+export * from './handlers/myCoursesHandler';
+export * from './handlers/catalogCoursesHandler';

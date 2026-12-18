@@ -25,6 +25,9 @@ class InMemoryApplicantRepository:
         applicant_being_updated = self._applicants[applicant.id]
 
         applicant_being_updated.user_id = applicant.user_id
+        applicant_being_updated.name = applicant.name
+        applicant_being_updated.email = applicant.email
+        applicant_being_updated.mobile = applicant.mobile
         applicant_being_updated.cnic = applicant.cnic
         applicant_being_updated.province = applicant.province
         applicant_being_updated.gender = applicant.gender
@@ -50,6 +53,30 @@ class InMemoryApplicantRepository:
     def get_by_cnic(self, cnic: str) -> Optional[ApplicantEntity]:
         for applicant in self._applicants.values():
             if applicant.cnic == cnic:
+                return applicant
+
+        return None
+
+    def get_by_email(self, email: str) -> Optional[ApplicantEntity]:
+        normalized = (email or "").strip().lower()
+
+        if not normalized:
+            return None
+
+        for applicant in self._applicants.values():
+            if applicant.email.lower() == normalized:
+                return applicant
+
+        return None
+
+    def get_by_mobile(self, mobile: str) -> Optional[ApplicantEntity]:
+        normalized = (mobile or "").strip()
+
+        if not normalized:
+            return None
+
+        for applicant in self._applicants.values():
+            if applicant.mobile == normalized:
                 return applicant
 
         return None
