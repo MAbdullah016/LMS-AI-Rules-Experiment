@@ -55,6 +55,35 @@ Try: Superuser `GET /api/v1/applicants/?status=pending` returns only pending row
 
 **Touch:** `shared/types`, `shared/api`, `shared/validation`, `shared/services`, `apps/backend`, `apps/student-portal` (register wire-only)
 
+## Feature check
+
+- A021-0: saved `apps/backend/applicants/tests/unit/test_a021_0_feature_check.py`
+
+## Human verify
+
+- A021-0 — Without `?course_id=` on `/apply/register`, submit should block with a clear message and must not POST; the agent only typechecked the component: `apps/student-portal/src/app/features/apply/register/register.component.ts`
+
+## Scenarios
+
+### A021-0
+
+Task commit: `502f44e`. **not reviewed** (fresh-agent scenario audit skipped — single-package API diff).
+
+| # | Area | Scenario | Expected | Because | Auto | Run as |
+|---|------|----------|----------|---------|------|--------|
+| QA-01 | `POST /api/v1/applicants/` | Given published `course_id` in body; Do anonymous POST register | 201; `status` **PENDING**; `course_id` echoed; JWT pair; stored row **PENDING** with `course_id`, no `user_id` | R-A021-01, R-A021-17; `views/applicant.py` | unit | api |
+| QA-02 | `POST /api/v1/applicants/` | Given valid body omitting `course_id`; Do anonymous POST | 400; applicant count unchanged | R-A021-02; `register_applicant.py` | unit | api |
+| QA-03 | `POST /api/v1/applicants/` | Given `course_id` for **draft** course; Do POST | 400; no row | R-A021-03 | unit | api |
+| QA-04 | `POST /api/v1/applicants/` | Given unknown `course_id`; Do POST | 400; no row | R-A021-03 | unit | api |
+| QA-05 | `POST /api/v1/applicants/` | Given existing applicant CNIC; Do second POST same CNIC | 409 conflict | R-A021-05 | unit | api |
+| QA-06 | `POST /api/v1/applicants/` | Given existing email; Do second POST same email | 409 conflict | R-A021-05 | unit | api |
+| QA-07 | `POST /api/v1/applicants/` | Given existing mobile; Do second POST same mobile | 409 conflict | R-A021-05 | unit | api |
+| QA-08 | `POST /api/v1/applicants/` | Given superuser JWT and `user_id`; Do POST without `course_id` | 201; `application_status` **REGISTERED**; `user_id` set | R-A021-15 regression; `views/applicant.py` | unit | api |
+| QA-09 | `POST /api/v1/applicants/` | Given guest body; Do POST | 201; `User` table count unchanged | R-A021-04, R-A021-16 | unit | api |
+| QA-10 | `applicants/domain/` | Given domain `.py` tree; Do static import scan | No `django` imports | R-A021-18 | unit | api |
+
+**Completeness ledger (needs no QA):** migration `0005`, entity/repos/model/serializers/ops interfaces — wiring covered by QA-01–04; `shared/*` TS + `register-applicant.schema.spec.ts` — compile + `tsx` test at feature-check gate; `docs/context-registry/*` — docs only; `__pycache__` — dev-only.
+
 ## E2E deferrals
 
 - Guest POST register with published **course_id** → **pending** application stored
